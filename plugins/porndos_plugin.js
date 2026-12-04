@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: PornDos  (https://www.porndos.com)
-// Author: TheVinhLy  |  Version: 1.0.21
+// Author: TheVinhLy  |  Version: 1.0.20
 // Luồng lấy link:
 //   1. parseMovieDetail → lấy thông tin phim, set episode.id = slug video
 //   2. getUrlDetail(slug) → https://www.porndos.com/video/{slug}/
@@ -450,7 +450,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porndos",
         "name": "PornDos",
-        "version": "1.0.21",
+        "version": "1.0.20",
         "description": "Free HD Porn Videos từ porndos.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porndos.com",
