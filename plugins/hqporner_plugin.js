@@ -1,7 +1,6 @@
 // =============================================================================
-// VAAPP Plugin: HQPorner  (viết theo HUONG_DAN.md + plugin_template.js)
-// LƯU Ý: selector/regex dựa trên cấu trúc trang phổ biến, CHƯA kiểm chứng trực
-// tiếp với HTML hiện tại. Dán HTML thật vào tester.html để chỉnh nếu cần.
+// VAAPP Plugin: HQPorner  (https://hqporner.com)
+// Author: TheVinhLy  |  Version: 1.0.16
 // =============================================================================
 
 var BASE = "https://hqporner.com";
@@ -59,7 +58,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "hqporner",
         "name": "HQPorner",
-        "version": "1.0.15",
+        "version": "1.0.16",
         "description": "Video HD 18+ từ hqporner.com",
         "author": "TheVinhLy",
         "baseUrl": "https://hqporner.com",
@@ -146,79 +145,109 @@ function getUrlYears() { return ""; }
 // =============================================================================
 // NHÓM 3: PARSER
 // =============================================================================
+// Parse các thẻ <section class="box feature"> dùng chung cho Video, Thể loại và Diễn viên.
+// Hỗ trợ giữ poster từ thẻ chính trước, sau đó bổ sung link phụ (nếu có) không làm mất ảnh.
+function parseBoxGrid(html, pathPrefix, itemQuality, fallbackRe) {
+    var items = [];
+    var seen = {};
+    var blocks = html.split(/<section[^>]*class="[^"]*box feature[^"]*"[^>]*>/i);
+    blocks.shift();
+
+    if (blocks.length === 0 && itemQuality === "HD") {
+        blocks = html.split(/(?=<a[^>]+href="\/hdporn\/[^"]+\.html")/i);
+        blocks.shift();
+    }
+
+    var hrefRe = itemQuality === "HD"
+        ? /href="(\/hdporn\/[^"]+\.html)"/i
+        : new RegExp('href=["\']?(?:https?:)?(?:\\/\\/(?:www\\.)?hqporner\\.com)?\\/?' + pathPrefix + '\\/([^"\'\\/?#\\s>]+)', 'i');
+
+    var BAD_IMG = /\/assets\/|apple-|emoji|twemoji|logo|favicon|icon|sprite|blank|\.svg|\.gif/i;
+
+    for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i];
+        // Bỏ qua khối thống kê/tìm kiếm ở header (<section class="box feature"><div class="box post-summary">)
+        if (/^\s*<div[^>]+box post-summary/i.test(b)) continue;
+        // Giữ tối đa phần đầu thẻ để không quét lan sang sidebar bên phải
+        var card = b.split(/<\/section>/i)[0];
+        var hm = card.match(hrefRe);
+        if (!hm) continue;
+
+        var id = itemQuality === "HD" ? pathToId(hm[1]) : (pathPrefix + "/" + hm[1]);
+        if (!id || seen[id]) continue;
+
+        var im = card.match(/<img[^>]+(?:data-src|src)="([^"]+)"/i);
+        var poster = (im && !BAD_IMG.test(im[1])) ? absUrl(im[1]) : "";
+        var tm = card.match(/<h3[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i)
+            || card.match(/<img[^>]+alt="([^"]+)"/i);
+        var title = tm ? decodeHtml(tm[1]) : linkName("", "", hm[1].replace(/^\d+-/, "").replace(/\.html$/, ""));
+
+        var dur = "";
+        if (itemQuality === "HD") {
+            var dm = card.match(/<(?:span|li)[^>]*fa-clock-o[^>]*>\s*([^<]+)/i)
+                || card.match(/\b(?:\d+\s*h\s*)?\d+\s*m(?:\s*\d+\s*s)?\b/i)
+                || card.match(/(\d{1,2}:\d{2}(?::\d{2})?)|(\d+\s*(?:min|mins|minutes))/i);
+            if (dm) dur = decodeHtml(dm[1] || dm[0]);
+        }
+
+        seen[id] = true;
+        var entry = {
+            id: id,
+            title: title,
+            posterUrl: poster,
+            quality: itemQuality
+        };
+        if (itemQuality === "HD") {
+            entry.description = dur;
+            if (poster) entry.datasend = "poster=" + encodeURIComponent(poster);
+        }
+        items.push(entry);
+    }
+
+    if (fallbackRe) {
+        var m;
+        while ((m = fallbackRe.exec(html)) !== null) {
+            var slug = pathPrefix + "/" + m[1];
+            var name = linkName(m[2], m[0], m[1]);
+            if (!name || seen[slug]) continue;
+            seen[slug] = true;
+            var imgM = m[2].match(/<img[^>]+(?:data-src|src)="([^"]+)"/i);
+            items.push({
+                id: slug,
+                title: name,
+                posterUrl: imgM ? absUrl(imgM[1]) : "",
+                quality: itemQuality
+            });
+        }
+    }
+    return items;
+}
+
 function parseListResponse(html, apiUrl) {
     var empty = JSON.stringify({ items: [], pagination: { currentPage: 1, totalPages: 1 } });
     try {
         html = String(html || "");
         var url = String(apiUrl || "");
-        var items = [];
-        var seen = {};
-        var i, m;
 
-        // --- Trang Thể loại: quality "CAT" -> App mở tiếp danh sách phim ---
-        if (/\/categories/i.test(url)) {
-            var cr = new RegExp(CATEGORY_RE, "gi");
-            while ((m = cr.exec(html)) !== null) {
-                var cname = linkName(m[2], m[0], m[1]);
-                if (!cname || seen[m[1]]) continue;
-                seen[m[1]] = true;
-                var cimg = m[2].match(/<img[^>]+(?:data-src|src)="([^"]+)"/i);
-                items.push({ id: "category/" + m[1], title: cname, posterUrl: cimg ? absUrl(cimg[1]) : "", quality: "CAT" });
-            }
-            return JSON.stringify({ items: items, pagination: { currentPage: 1, totalPages: 1 } });
+        // --- Trang Thể loại: ưu tiên 64 thẻ có ảnh trước ---
+        if (/\/categories(?:\/|$|\?)/i.test(url)) {
+            var catItems = parseBoxGrid(html, "category", "CAT", new RegExp(CATEGORY_RE, "gi"));
+            return JSON.stringify({ items: catItems, pagination: { currentPage: 1, totalPages: 1 } });
         }
 
-        // --- Trang Diễn viên: quality "ACTRESS" ---
+        // --- Trang Diễn viên (/girls): ưu tiên 55 thẻ có ảnh trước, sau đó bổ sung danh sách A-Z ---
         if (/\/(?:actresses|girls)(?:\/|$|\?)/i.test(url)) {
-            var ar = new RegExp(ACTRESS_RE, "gi");
-            while ((m = ar.exec(html)) !== null) {
-                var aname = linkName(m[2], m[0], m[1]);
-                if (!aname || seen[m[1]]) continue;
-                seen[m[1]] = true;
-                var aimg = m[2].match(/<img[^>]+(?:data-src|src)="([^"]+)"/i);
-                items.push({ id: "actress/" + m[1], title: aname, posterUrl: aimg ? absUrl(aimg[1]) : "", quality: "ACTRESS" });
-            }
-            return JSON.stringify({ items: items, pagination: { currentPage: pageFromUrl(url), totalPages: 50 } });
+            var actItems = parseBoxGrid(html, "actress", "ACTRESS", new RegExp(ACTRESS_RE, "gi"));
+            return JSON.stringify({ items: actItems, pagination: { currentPage: 1, totalPages: 1 } });
         }
 
         // --- Danh sách video ---
-        // Cách 1: tách theo từng khối video
-        var blocks = html.split(/<section[^>]*class="[^"]*box feature[^"]*"[^>]*>/i);
-        blocks.shift();
-        // Cách 2 (dự phòng): tách theo từng link video
-        if (blocks.length === 0) {
-            blocks = html.split(/(?=<a[^>]+href="\/hdporn\/[^"]+\.html")/i);
-            blocks.shift();
-        }
-
-        for (i = 0; i < blocks.length; i++) {
-            var b = blocks[i];
-            var hm = b.match(/href="(\/hdporn\/[^"]+\.html)"/i);
-            if (!hm) continue;
-            var id = pathToId(hm[1]);
-            if (!id || seen[id]) continue;
-
-            var im = b.match(/<img[^>]+(?:data-src|src)="([^"]+)"/i);
-            var tm = b.match(/<h3[^>]*>[\s\S]*?<a[^>]*>([\s\S]*?)<\/a>/i)
-                || b.match(/<img[^>]+alt="([^"]+)"/i);
-            var dm = b.match(/(\d{1,2}:\d{2}(?::\d{2})?)|(\d+\s*(?:min|mins|minutes))/i);
-
-            var title = tm ? decodeHtml(tm[1]) : id.replace(/^\d+-/, "").replace(/\.html$/, "").replace(/-/g, " ");
-            seen[id] = true;
-            items.push({
-                id: id,
-                title: title,
-                posterUrl: im ? absUrl(im[1]) : "",
-                description: dm ? dm[0] : "",
-                datasend: im ? "poster=" + encodeURIComponent(absUrl(im[1])) : "",
-                quality: "HD"
-            });
-        }
+        var items = parseBoxGrid(html, "hdporn", "HD", null);
 
         // Phân trang
         var current = pageFromUrl(url);
         var total = current;
-        var re = /href="[^"]*(?:\/hdporn\/|\/top\/[a-z]+\/|\/category\/[^"\/]+\/|[?&]p=)(\d+)\/?"/gi;
+        var re = /href="[^"]*(?:\/hdporn\/|\/top\/[a-z]+\/|\/category\/[^"\/]+\/|\/actress\/[^"\/]+\/|[?&]p=)(\d+)\/?"/gi;
         var pm;
         while ((pm = re.exec(html)) !== null) {
             var n = parseInt(pm[1], 10);
@@ -306,25 +335,33 @@ function parseMovieDetail(html, apiUrl, datasend) {
 
     var d = html.match(/<meta[^>]+(?:name="description"|property="og:description")[^>]+content="([^"]*)"/i);
 
+    // Chỉ quét diễn viên và thể loại trong phần nội dung chính của video (tránh lẫn sidebar)
+    var h1Idx = html.search(/<h1\b/i);
+    var sideIdx = h1Idx !== -1 ? html.indexOf('class="sidebar"', h1Idx) : -1;
+    var metaScope = h1Idx !== -1
+        ? html.substring(h1Idx, sideIdx !== -1 ? sideIdx : h1Idx + 5000)
+        : html;
+
     var casts = [];
+    var castNames = [];
     var seenA = {};
     var cr = new RegExp(ACTRESS_RE, "gi");
     var cm;
-    while ((cm = cr.exec(html)) !== null) {
+    while ((cm = cr.exec(metaScope)) !== null) {
         var aslug = cm[1];
         var name = linkName(cm[2], cm[0], aslug);
         if (name && !seenA[aslug]) {
             seenA[aslug] = true;
             casts.push("[" + name + "](actress/" + aslug + ")");
+            castNames.push(name);
         }
     }
-    console.log("DETAIL diễn viên: " + casts.length + (casts.length ? " vd " + casts[0] : ""));
 
     var cats = [];
     var seenC = {};
     var gr = new RegExp(CATEGORY_RE, "gi");
     var gm;
-    while ((gm = gr.exec(html)) !== null) {
+    while ((gm = gr.exec(metaScope)) !== null) {
         var cn = linkName(gm[2], gm[0], gm[1]);
         if (cn && !seenC[gm[1]]) {
             seenC[gm[1]] = true;
@@ -332,18 +369,28 @@ function parseMovieDetail(html, apiUrl, datasend) {
         }
     }
 
-    var dur = html.match(/(\d{1,3})\s*(?:min|mins|minutes)/i);
-
-    // Màn hình TV không hiện mục "Diễn viên" -> ghi thêm tên diễn viên vào đầu phần mô tả (chữ thường, không link)
-    var castNames = [];
-    for (var cn2 = 0; cn2 < casts.length; cn2++) {
-        var nm = String(casts[cn2]).match(/^\[([^\]]+)\]/);
-        if (nm) castNames.push(nm[1]);
+    var durMatch = metaScope.match(/<li[^>]*fa-clock-o[^>]*>([^<]+)<\/li>/i)
+        || html.match(/(\d{1,3})\s*(?:min|mins|minutes)/i);
+    var durText = "";
+    if (durMatch) {
+        durText = durMatch[1].trim();
+        if (/^\d+$/.test(durText)) durText += " Phút";
     }
-    // Mô tả chỉ 1 dòng ngắn để không đẩy/che các mục khác trên TV
-    var descText = d ? decodeHtml(d[1]) : "";
-    descText = descText.replace(/\s+/g, " ").trim();
-    if (descText.length > 90) descText = descText.substring(0, 87).replace(/\s+\S*$/, "") + "...";
+
+    // Làm sạch mô tả SEO mặc định ("Watch porn video ... in high definition for free.") và giữ đủ nội dung + tên diễn viên
+    var rawDesc = d ? decodeHtml(d[1]) : "";
+    var cleanDesc = rawDesc
+        .replace(/^Watch porn video .*? in high definition for free\.\s*/i, "")
+        .replace(/^Video duration is [^.]+\.\s*/i, "")
+        .replace(/^Tags related to this video:\s*/i, "Tags: ")
+        .trim();
+    var descParts = [];
+    if (castNames.length > 0) descParts.push("Diễn viên: " + castNames.join(", "));
+    if (cleanDesc) descParts.push(cleanDesc);
+    var descText = descParts.join(". ") || rawDesc;
+
+    var qSource = title + " " + cats.join(" ");
+    var qualityLabel = /4k|2160/i.test(qSource) ? "4K" : (/1080p/i.test(qSource) ? "1080p" : "HD");
 
     return JSON.stringify({
         id: id,
@@ -364,12 +411,11 @@ function parseMovieDetail(html, apiUrl, datasend) {
                 ]
             }
         ],
-        quality: /4k|2160/i.test(title) ? "4K" : "HD",
+        quality: qualityLabel,
         status: "Full",
-        duration: dur ? dur[1] + " Phút" : "",
+        duration: durText,
         casts: casts.join(", "),
-        // TV không hiện mục "Diễn viên" -> đưa diễn viên vào đầu mục Thể loại (nút bấm mở trang diễn viên)
-        category: casts.concat(cats).join(", ")
+        category: cats.join(", ")
     });
 }
 
@@ -493,17 +539,10 @@ function extractStreams(html) {
 
 function parseCategoriesResponse(html, apiUrl) {
     try {
-        var res = [];
-        var seen = {};
-        var re = /<a[^>]+href="\/category\/([^"\/]+)\/?"[^>]*>([\s\S]*?)<\/a>/gi;
-        var m;
-        while ((m = re.exec(html)) !== null) {
-            var name = decodeHtml(m[2]);
-            if (!name || seen[m[1]]) continue;
-            seen[m[1]] = true;
-            res.push({ name: name, slug: "category/" + m[1] });
-        }
-        return JSON.stringify(res);
+        var list = parseBoxGrid(String(html || ""), "category", "CAT", new RegExp(CATEGORY_RE, "gi"));
+        return JSON.stringify(list.map(function (item) {
+            return { name: item.title, slug: item.id };
+        }));
     } catch (e) { return "[]"; }
 }
 function parseCountriesResponse(html) { return "[]"; }
