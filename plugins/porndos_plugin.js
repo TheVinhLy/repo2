@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: PornDos  (https://www.porndos.com)
-// Author: TheVinhLy  |  Version: 1.0.20
+// Author: TheVinhLy  |  Version: 1.0.21
 // Luồng lấy link:
 //   1. parseMovieDetail → lấy thông tin phim, set episode.id = slug video
 //   2. getUrlDetail(slug) → https://www.porndos.com/video/{slug}/
@@ -450,7 +450,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porndos",
         "name": "PornDos",
-        "version": "1.0.20",
+        "version": "1.0.21",
         "description": "Free HD Porn Videos từ porndos.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porndos.com",
@@ -712,7 +712,8 @@ function parseMovieDetail(html, apiUrl, datasend) {
         duration: dur ? dur[1] : "",
         casts: casts.join(", "),
         director: studios.join(", "),
-        category: cats.join(", ")
+        // TV không hiện mục "Diễn viên" -> đưa thêm diễn viên (kèm hyperlink) vào đầu mục Thể loại
+        category: casts.concat(cats).join(", ")
     });
 }
 

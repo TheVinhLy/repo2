@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: HQPorner  (https://hqporner.com)
-// Author: TheVinhLy  |  Version: 1.0.16
+// Author: TheVinhLy  |  Version: 1.0.17
 // =============================================================================
 
 var BASE = "https://hqporner.com";
@@ -58,7 +58,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "hqporner",
         "name": "HQPorner",
-        "version": "1.0.16",
+        "version": "1.0.17",
         "description": "Video HD 18+ từ hqporner.com",
         "author": "TheVinhLy",
         "baseUrl": "https://hqporner.com",
@@ -415,7 +415,8 @@ function parseMovieDetail(html, apiUrl, datasend) {
         status: "Full",
         duration: durText,
         casts: casts.join(", "),
-        category: cats.join(", ")
+        // TV không hiện mục "Diễn viên" -> đưa thêm diễn viên (kèm hyperlink) vào đầu mục Thể loại
+        category: casts.concat(cats).join(", ")
     });
 }
 
