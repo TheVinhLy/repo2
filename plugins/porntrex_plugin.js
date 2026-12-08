@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: PornTrex (https://www.porntrex.com)
-// Author: TheVinhLy | Version: 1.0.0
+// Author: TheVinhLy | Version: 1.0.1
 // =============================================================================
 
 var BASE = "https://www.porntrex.com";
@@ -12,6 +12,7 @@ var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, l
 function absUrl(u) {
     if (!u) return "";
     u = String(u).replace(/&amp;/g, "&").replace(/\\\//g, "/").trim();
+    if (u.indexOf("data:") === 0) return "";
     if (u.indexOf("//") === 0) return "https:" + u;
     if (u.indexOf("http") === 0) return u;
     if (u.charAt(0) === "/") return BASE + u;
@@ -74,7 +75,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porntrex",
         "name": "PornTrex",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "description": "Free HD Porn Videos từ porntrex.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porntrex.com",
@@ -138,11 +139,6 @@ function getUrlDetail(slug, datasend) {
     slug = String(slug).split("|")[0];
     if (slug.indexOf("http") === 0) return slug;
     slug = slug.replace(/^\/+/, "").replace(/^video\//, "").replace(/\/+$/, "");
-
-    // Nếu slug chỉ chứa số ID (ví dụ: 123456) hoặc full slug (123456/name)
-    if (/^\d+$/.test(slug)) {
-        return BASE + "/video/" + slug + "/";
-    }
     return BASE + "/video/" + slug + "/";
 }
 
@@ -153,11 +149,57 @@ function getUrlYears()      { return ""; }
 // -----------------------------------------------------------------------------
 // NHÓM 3: PARSER
 // -----------------------------------------------------------------------------
+function extractCardImage(block) {
+    var m = block.match(/<img[^>]+data-original="([^"]+)"/i)
+        || block.match(/<img[^>]+data-src="([^"]+)"/i);
+    if (m && m[1].indexOf("data:") !== 0) return absUrl(m[1]);
+    var s = block.match(/<img[^>]+src="([^"]+)"/i);
+    return (s && s[1].indexOf("data:") !== 0) ? absUrl(s[1]) : "";
+}
+
+function parseAnchorCards(html, hrefRegex, itemQuality) {
+    var items = [];
+    var seen = {};
+    var blocks = html.split(/(?=<a\s+class="item"\s+href=)/i);
+    blocks.shift();
+
+    for (var i = 0; i < blocks.length; i++) {
+        var b = blocks[i].split(/<\/a>/i)[0];
+        var hm = b.match(hrefRegex);
+        if (!hm) continue;
+
+        var id = hm[1].replace(BASE, "").replace(/^\/|\/$/g, "");
+        if (!id || seen[id]) continue;
+
+        var tm = b.match(/<(?:p|strong)[^>]*class="title"[^>]*>([\s\S]*?)<\/(?:p|strong)>/i)
+            || b.match(/<img[^>]+alt="([^"]+)"/i)
+            || b.match(/title="([^"]+)"/i);
+
+        seen[id] = true;
+        items.push({
+            id: id,
+            title: tm ? decodeHtml(tm[1]) : id.replace(/^[^\/]+\//, "").replace(/-/g, " "),
+            posterUrl: extractCardImage(b),
+            description: "",
+            quality: itemQuality
+        });
+    }
+    return items;
+}
+
 function parseItemBlocks(html, hrefRegex, itemQuality) {
     var items = [];
     var seen = {};
-    var blocks = html.split(/<div\s+class="[^"]*item[^"]*"/i);
+    var splitRe = itemQuality === "HD"
+        ? /<div\s+class="video-preview-screen\b/i
+        : /<div\s+class="video-item\b/i;
+    var blocks = html.split(splitRe);
     blocks.shift();
+
+    if (blocks.length === 0) {
+        blocks = html.split(/<div\s+class="[^"]*video-item[^"]*"/i);
+        blocks.shift();
+    }
 
     for (var i = 0; i < blocks.length; i++) {
         var b = blocks[i];
@@ -170,15 +212,13 @@ function parseItemBlocks(html, hrefRegex, itemQuality) {
             : rawHref.replace(BASE, "").replace(/^\/|\/$/g, "");
         if (!id || seen[id]) continue;
 
-        var im = b.match(/<img[^>]+data-original="([^"]+)"/i)
-            || b.match(/<img[^>]+data-src="([^"]+)"/i)
-            || b.match(/<img[^>]+src="([^"]+)"/i);
-        var tm = b.match(/title="([^"]+)"/i)
-            || b.match(/alt="([^"]+)"/i);
+        var tm = b.match(/<p[^>]*class="inf"[^>]*>[\s\S]*?<a[^>]+>([\s\S]*?)<\/a>/i)
+            || b.match(/<img[^>]+alt="([^"]+)"/i)
+            || b.match(/<a[^>]+class="thumb[^"]*"[^>]+title="([^"]+)"/i);
 
         var dur = "";
         if (itemQuality === "HD") {
-            var durM = b.match(/<span[^>]*class="duration"[^>]*>[\s\S]*?(\d{1,2}:\d{2}(?::\d{2})?)/i)
+            var durM = b.match(/<(?:div|span)[^>]*class="durations?"[^>]*>[\s\S]*?(\d{1,2}:\d{2}(?::\d{2})?)/i)
                 || b.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
             if (durM) dur = durM[1];
         }
@@ -187,7 +227,7 @@ function parseItemBlocks(html, hrefRegex, itemQuality) {
         items.push({
             id: id,
             title: tm ? decodeHtml(tm[1]) : id.replace(/-/g, " "),
-            posterUrl: im ? absUrl(im[1]) : "",
+            posterUrl: extractCardImage(b),
             description: dur,
             quality: itemQuality
         });
@@ -213,31 +253,31 @@ function parseListResponse(html, apiUrl) {
         html = String(html || "");
         var url = String(apiUrl || "");
 
-        // Categories
-        if (/\/categories/i.test(url) && !/\/category\//i.test(url)) {
+        // Categories (/categories/ nhưng không phải /categories/<slug>/)
+        if (/\/categories\/?(?:\?.*)?$/i.test(url)) {
             return JSON.stringify({
-                items: parseItemBlocks(html, /href="(https?:\/\/www\.porntrex\.com\/categories\/[^"]+)"/i, "CAT"),
+                items: parseAnchorCards(html, /href="(https?:\/\/www\.porntrex\.com\/categories\/[^"]+)"/i, "CAT"),
                 pagination: parsePagination(html, url)
             });
         }
 
-        // Models / Pornstars
-        if (/\/models/i.test(url) || /\/pornstars/i.test(url)) {
+        // Models / Pornstars (/models/ nhưng không phải /models/<slug>/)
+        if (/\/(?:models|pornstars)\/?(?:\?.*)?$/i.test(url)) {
             return JSON.stringify({
-                items: parseItemBlocks(html, /href="(https?:\/\/www\.porntrex\.com\/models\/[^"]+)"/i, "ACTRESS"),
+                items: parseAnchorCards(html, /href="(https?:\/\/www\.porntrex\.com\/models\/[^"]+)"/i, "ACTRESS"),
                 pagination: parsePagination(html, url)
             });
         }
 
-        // Channels / Studios
-        if (/\/channels/i.test(url)) {
+        // Channels / Studios (/channels/ nhưng không phải /channels/<slug>/)
+        if (/\/channels\/?(?:\?.*)?$/i.test(url)) {
             return JSON.stringify({
                 items: parseItemBlocks(html, /href="(https?:\/\/www\.porntrex\.com\/channels\/[^"]+)"/i, "CAT"),
                 pagination: parsePagination(html, url)
             });
         }
 
-        // Videos List
+        // Videos List (Trang chủ, Thể loại con, Diễn viên con, Channel con, Tìm kiếm)
         return JSON.stringify({
             items: parseItemBlocks(html, /href="(https?:\/\/www\.porntrex\.com\/video\/[^"]+)"/i, "HD"),
             pagination: parsePagination(html, url)
@@ -272,25 +312,73 @@ function parseMovieDetail(html, apiUrl, datasend) {
         || html.match(/poster:\s*'([^']+)'/i);
     var poster = p ? absUrl(p[1]) : "";
 
-    // Description
-    var d = html.match(/<meta[^>]+name="description"[^>]+content="([^"]*)"/i);
-
     // Duration
     var dur = html.match(/(\d{1,2}:\d{2}(?::\d{2})?)/);
 
-    // Categories & Models
-    var cats = extractTagLinks(html, "categories");
-    if (cats.length === 0) cats = extractTagLinks(html, "category");
-    var casts = extractTagLinks(html, "models");
-    if (casts.length === 0) casts = extractTagLinks(html, "pornstars");
-    var studios = extractTagLinks(html, "channels");
+    // Quality cao nhất từ flashvars
+    var qualityLabel = "HD";
+    var qm = html.match(/video_alt_url\d*_text:\s*'([^']+)'/gi);
+    if (qm && qm.length > 0) {
+        var lastQ = qm[qm.length - 1].match(/:\s*'([^']+)'/);
+        if (lastQ && lastQ[1]) {
+            qualityLabel = /4k|2160/i.test(lastQ[1]) ? "4K" : (/1080/i.test(lastQ[1]) ? "1080p" : (/720/i.test(lastQ[1]) ? "720p" : lastQ[1]));
+        }
+    }
+
+    // Chỉ lấy Models / Categories / Channels / Description trong khối #tab_video_info của video hiện tại
+    var infoIdx = html.indexOf('id="tab_video_info"');
+    var infoEnd = infoIdx !== -1 ? html.indexOf('id="tab_report', infoIdx) : -1;
+    var infoSection = infoIdx !== -1
+        ? html.substring(infoIdx, infoEnd !== -1 ? infoEnd : infoIdx + 12000)
+        : html;
+
+    var casts = extractTagLinks(infoSection, "models");
+    if (casts.length === 0) casts = extractTagLinks(infoSection, "pornstars");
+
+    var cats = extractTagLinks(infoSection, "categories");
+    if (cats.length === 0) cats = extractTagLinks(infoSection, "category");
+    if (cats.length === 0) {
+        var vcMatch = html.match(/video_categories:\s*'([^']+)'/i);
+        if (vcMatch) {
+            vcMatch[1].split(",").forEach(function(c) {
+                c = c.trim();
+                if (c) cats.push(c);
+            });
+        }
+    }
+    var studios = extractTagLinks(infoSection, "channels");
+
+    // Description: ưu tiên mô tả thật trong .videodesc, ghép thêm diễn viên ở đầu
+    var vdMatch = infoSection.match(/class="videodesc[^"]*"[\s\S]*?<div[^>]*class="items-holder"[^>]*>([\s\S]*?)<\/div>/i);
+    var dMeta = html.match(/<meta[^>]+name="description"[^>]+content="([^"]*)"/i);
+    var rawDesc = vdMatch ? decodeHtml(vdMatch[1]) : (dMeta ? decodeHtml(dMeta[1]) : "");
+    rawDesc = rawDesc.replace(/\s*\|\s*Watch your favorite HD.*$/i, "").trim();
+
+    var castNames = [];
+    for (var i = 0; i < casts.length; i++) {
+        var nm = casts[i].match(/^\[([^\]]+)\]/);
+        if (nm) castNames.push(nm[1]);
+    }
+    var descParts = [];
+    if (castNames.length > 0) descParts.push("Diễn viên: " + castNames.join(", "));
+    if (rawDesc && rawDesc.toLowerCase() !== title.toLowerCase()) {
+        descParts.push(rawDesc);
+    } else if (cats.length > 0) {
+        var catNames = [];
+        for (var j = 0; j < cats.length; j++) {
+            var cm2 = cats[j].match(/^\[([^\]]+)\]/);
+            catNames.push(cm2 ? cm2[1] : cats[j]);
+        }
+        descParts.push("Thể loại: " + catNames.join(", "));
+    }
+    var descText = descParts.join(". ") || rawDesc || title;
 
     return JSON.stringify({
         id: id,
         title: title,
         posterUrl: poster,
         backdropUrl: poster,
-        description: d ? decodeHtml(d[1]) : "",
+        description: descText,
         servers: [{
             name: "PornTrex",
             episodes: [{
@@ -299,11 +387,12 @@ function parseMovieDetail(html, apiUrl, datasend) {
                 slug: id || "full"
             }]
         }],
-        quality: "HD",
+        quality: qualityLabel,
         status: "Full",
         duration: dur ? dur[1] : "",
         casts: casts.join(", "),
         director: studios.join(", "),
+        // TV không hiện mục "Diễn viên" -> đưa thêm diễn viên (kèm hyperlink) vào đầu mục Thể loại
         category: casts.concat(cats).join(", ")
     });
 }
@@ -312,19 +401,21 @@ function parseDetailResponse(html, apiUrl, datasend) {
     html = String(html || "");
     var referer = BASE + "/";
 
-    // Tìm video_url hoặc video_alt_url trong flashvars / script
-    var matches = [];
+    // Tìm video_url / video_alt_url trong flashvars và sắp xếp chất lượng cao → thấp
+    var candidates = [];
     var re = /video(?:_alt)?_url(?:\d+)?:\s*['"]([^'"]+)['"]/gi;
     var m;
     while ((m = re.exec(html)) !== null) {
-        if (m[1] && m[1].indexOf("http") === 0) {
-            matches.push(m[1]);
+        var u = m[1];
+        if (u && u.indexOf("http") === 0 && u.indexOf("function/") !== 0) {
+            var qm = u.match(/_(\d{3,4})p\.(?:mp4|m3u8)/i);
+            candidates.push({ url: u, q: qm ? parseInt(qm[1], 10) : 480 });
         }
     }
 
-    if (matches.length > 0) {
-        // Lấy URL cuối (thường là chất lượng cao nhất)
-        var streamUrl = matches[matches.length - 1];
+    if (candidates.length > 0) {
+        candidates.sort(function(a, b) { return b.q - a.q; });
+        var streamUrl = candidates[0].url;
         var isHls = streamUrl.indexOf(".m3u8") !== -1;
         return JSON.stringify({
             url: streamUrl,
@@ -370,7 +461,7 @@ function parseEmbedResponse(html, sourceUrl) {
 
 function parseCategoriesResponse(html, apiUrl) {
     try {
-        var list = parseItemBlocks(String(html || ""), /href="(https?:\/\/www\.porntrex\.com\/categories\/[^"]+)"/i, "CAT");
+        var list = parseAnchorCards(String(html || ""), /href="(https?:\/\/www\.porntrex\.com\/categories\/[^"]+)"/i, "CAT");
         return JSON.stringify(list.map(function(item) {
             return { name: item.title, slug: item.id };
         }));
