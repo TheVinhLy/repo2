@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: PornTrex (https://www.porntrex.com)
-// Author: TheVinhLy | Version: 1.0.1
+// Author: TheVinhLy | Version: 1.0.2
 // =============================================================================
 
 var BASE = "https://www.porntrex.com";
@@ -26,13 +26,17 @@ function decodeHtml(s) {
         .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 }
 
+// "/video/12345-slug/" -> "12345-slug"
 function pathToSlug(href) {
     if (!href) return "";
     href = String(href).split("|")[0];
-    var m = href.match(/\/video\/(\d+)/i) || href.match(/\/video\/([^"'?#|\s\/]+)/i);
+    // Thử nhiều pattern: /video/ID-slug/, /video/ID/, /video/slug/
+    var m = href.match(/\/video\/(\d+-[^"'?#|\s\/]+)/i)    // 12345-slug-name
+        || href.match(/\/video\/(\d+)\/?/i)               // chỉ số ID
+        || href.match(/\/video\/([^"'?#|\s\/]+)\/?/i);    // slug thuần
     if (m) return m[1];
-    var m2 = href.match(/\/(\d+)\/?/);
-    return m2 ? m2[1] : href.replace(BASE, "").replace(/^\/+|\/+$/g, "");
+    // Fallback: lấy phần cuối sau BASE
+    return href.replace(BASE, "").replace(/^\/+|\/+$/g, "");
 }
 
 function pageFromUrl(url) {
@@ -75,7 +79,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porntrex",
         "name": "PornTrex",
-        "version": "1.0.1",
+        "version": "1.0.2",
         "description": "Free HD Porn Videos từ porntrex.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porntrex.com",
@@ -138,6 +142,7 @@ function getUrlDetail(slug, datasend) {
     if (!slug) return "";
     slug = String(slug).split("|")[0];
     if (slug.indexOf("http") === 0) return slug;
+    // Loại bỏ các tiền tố không cần thiết
     slug = slug.replace(/^\/+/, "").replace(/^video\//, "").replace(/\/+$/, "");
     return BASE + "/video/" + slug + "/";
 }
@@ -397,18 +402,24 @@ function parseMovieDetail(html, apiUrl, datasend) {
     });
 }
 
+/**
+ * parseDetailResponse - Lấy link video trực tiếp từ flashvars hoặc fallback tìm m3u8/mp4
+ * Cập nhật regex để khớp nhiều định dạng flashvars mới của porntrex.com
+ */
 function parseDetailResponse(html, apiUrl, datasend) {
     html = String(html || "");
     var referer = BASE + "/";
 
     // Tìm video_url / video_alt_url trong flashvars và sắp xếp chất lượng cao → thấp
+    // Hỗ trợ nhiều pattern: video_url, video_alt_url, video_alt_url1, video_alt_url2, video_alt_url3, ...
     var candidates = [];
     var re = /video(?:_alt)?_url(?:\d+)?:\s*['"]([^'"]+)['"]/gi;
     var m;
     while ((m = re.exec(html)) !== null) {
         var u = m[1];
         if (u && u.indexOf("http") === 0 && u.indexOf("function/") !== 0) {
-            var qm = u.match(/_(\d{3,4})p\.(?:mp4|m3u8)/i);
+            // Thử lấy chất lượng từ tên file: _1080.mp4, _720.mp4, _480.mp4, _2160.mp4, ...
+            var qm = u.match(/_(\d{3,4})p?\.(?:mp4|m3u8)/i);
             candidates.push({ url: u, q: qm ? parseInt(qm[1], 10) : 480 });
         }
     }
@@ -417,6 +428,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
         candidates.sort(function(a, b) { return b.q - a.q; });
         var streamUrl = candidates[0].url;
         var isHls = streamUrl.indexOf(".m3u8") !== -1;
+        console.log("parseDetailResponse: found " + candidates.length + " candidates, picked " + streamUrl);
         return JSON.stringify({
             url: streamUrl,
             isEmbed: false,
@@ -429,9 +441,11 @@ function parseDetailResponse(html, apiUrl, datasend) {
         });
     }
 
-    // Dự phòng tìm bất kỳ link m3u8 hoặc mp4 nào trong HTML
-    var m3u8Match = html.match(/["'](https?:\/\/[^"'\s]+\.m3u8[^"'\s]*)["']/i);
+    // Dự phòng 1: Tìm link m3u8 trong HTML (kể cả dạng escaped \/)
+    var plainHtml = html.replace(/\\\//g, "/");
+    var m3u8Match = plainHtml.match(/["'](https?:\/\/[^"'\s]+\.m3u8[^"'\s]*)["']/i);
     if (m3u8Match) {
+        console.log("parseDetailResponse: fallback m3u8 = " + m3u8Match[1]);
         return JSON.stringify({
             url: m3u8Match[1],
             isEmbed: false,
@@ -441,8 +455,10 @@ function parseDetailResponse(html, apiUrl, datasend) {
         });
     }
 
-    var mp4Match = html.match(/["'](https?:\/\/[^"'\s]+\.mp4[^"'\s]*)["']/i);
+    // Dự phòng 2: Tìm link mp4 trực tiếp
+    var mp4Match = plainHtml.match(/["'](https?:\/\/[^"'\s]+\.mp4[^"'\s]*)["']/i);
     if (mp4Match) {
+        console.log("parseDetailResponse: fallback mp4 = " + mp4Match[1]);
         return JSON.stringify({
             url: mp4Match[1],
             isEmbed: false,
@@ -452,6 +468,23 @@ function parseDetailResponse(html, apiUrl, datasend) {
         });
     }
 
+    // Dự phòng 3: Tìm trong các script tag data-video-url, data-src, v.v.
+    var dataVideoMatch = html.match(/data-video-(?:url|src)=["']([^"']+)["']/i)
+        || html.match(/data-src=["']([^"']+\.(?:mp4|m3u8)[^"']*)["']/i);
+    if (dataVideoMatch) {
+        console.log("parseDetailResponse: fallback data-video = " + dataVideoMatch[1]);
+        var u = absUrl(dataVideoMatch[1]);
+        var isHls2 = u.indexOf(".m3u8") !== -1;
+        return JSON.stringify({
+            url: u,
+            isEmbed: false,
+            mimeType: isHls2 ? "application/x-mpegURL" : "video/mp4",
+            headers: { "Referer": referer, "User-Agent": UA },
+            subtitles: []
+        });
+    }
+
+    console.log("parseDetailResponse: KHÔNG TÌM THẤY LINK VIDEO");
     return JSON.stringify({ url: "", isEmbed: false, headers: { "Referer": referer }, subtitles: [] });
 }
 
