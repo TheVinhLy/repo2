@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: PornTrex (https://www.porntrex.com)
-// Author: TheVinhLy | Version: 1.0.3
+// Author: TheVinhLy | Version: 1.0.4
 // =============================================================================
 
 var BASE = "https://www.porntrex.com";
@@ -77,7 +77,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porntrex",
         "name": "PornTrex",
-        "version": "1.0.3",
+        "version": "1.0.4",
         "description": "Free HD Porn Videos từ porntrex.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porntrex.com",
@@ -139,10 +139,11 @@ function getUrlSearch(keyword, filtersJson) {
 function getUrlDetail(slug, datasend) {
     if (!slug) return "";
     slug = String(slug).split("|")[0];
-    if (slug.indexOf("http") === 0) return slug;
-    // Loại bỏ các tiền tố không cần thiết
+    // QUAN TRỌNG: porntrex trả trang chung (không có flashvars/video_url) nếu URL video kết thúc bằng "/".
+    // Vì vậy URL chi tiết phải KHÔNG có dấu "/" ở cuối.
+    if (slug.indexOf("http") === 0) return slug.split("#")[0].split("?")[0].replace(/\/+$/, "");
     slug = slug.replace(/^\/+/, "").replace(/^video\//, "").replace(/\/+$/, "");
-    return BASE + "/video/" + slug + "/";
+    return BASE + "/video/" + slug;
 }
 
 function getUrlCategories() { return BASE + "/categories/"; }
@@ -414,8 +415,10 @@ function parseDetailResponse(html, apiUrl, datasend) {
     var re = /video(?:_alt)?_url(?:\d+)?:\s*['"]([^'"]+)['"]/gi;
     var m;
     while ((m = re.exec(html)) !== null) {
-        var u = m[1];
-        if (u && u.indexOf("http") === 0 && u.indexOf("function/") !== 0) {
+        var u = absUrl(m[1]);
+        // KVS có thể bọc link dạng "function/0/https://..." -> bỏ tiền tố
+        u = u.replace(/^.*?function\/\d+\/(?=https?:)/i, "");
+        if (u.indexOf("http") === 0 && /\/get_file\/|\.(?:mp4|m3u8)/i.test(u)) {
             // Thử lấy chất lượng từ tên file: _1080.mp4, _720.mp4, _480.mp4, _2160.mp4, ...
             var qm = u.match(/_(\d{3,4})p?\.(?:mp4|m3u8)/i);
             candidates.push({ url: u, q: qm ? parseInt(qm[1], 10) : 480 });
