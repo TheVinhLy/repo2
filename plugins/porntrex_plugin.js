@@ -1,6 +1,6 @@
 // =============================================================================
 // VAAPP Plugin: PornTrex (https://www.porntrex.com)
-// Author: TheVinhLy | Version: 1.0.2
+// Author: TheVinhLy | Version: 1.0.3
 // =============================================================================
 
 var BASE = "https://www.porntrex.com";
@@ -26,14 +26,12 @@ function decodeHtml(s) {
         .replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
 }
 
-// "/video/12345-slug/" -> "12345-slug"
+// Giữ nguyên cả ID và slug: "/video/12345/ten-video/" -> "12345/ten-video"
 function pathToSlug(href) {
     if (!href) return "";
-    href = String(href).split("|")[0];
-    // Thử nhiều pattern: /video/ID-slug/, /video/ID/, /video/slug/
-    var m = href.match(/\/video\/(\d+-[^"'?#|\s\/]+)/i)    // 12345-slug-name
-        || href.match(/\/video\/(\d+)\/?/i)               // chỉ số ID
-        || href.match(/\/video\/([^"'?#|\s\/]+)\/?/i);    // slug thuần
+    href = String(href).split("|")[0].split("#")[0].split("?")[0].replace(/\/+$/, "");
+    // PornTrex hiện dùng /video/ID/slug; bỏ slug sẽ tạo URL chi tiết 404.
+    var m = href.match(/\/video\/([^"'\s]+)$/i);
     if (m) return m[1];
     // Fallback: lấy phần cuối sau BASE
     return href.replace(BASE, "").replace(/^\/+|\/+$/g, "");
@@ -79,7 +77,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porntrex",
         "name": "PornTrex",
-        "version": "1.0.2",
+        "version": "1.0.3",
         "description": "Free HD Porn Videos từ porntrex.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porntrex.com",
