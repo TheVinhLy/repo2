@@ -400,13 +400,30 @@ function parseDetailResponse(html, apiUrl, datasend) {
             return parseEmbedResponse(html, apiUrl);
         }
 
+        // Host không tải được trang tập (hoặc trả rỗng) -> tự tải lại
+        if (!/encodedUrl|player-iframe/.test(html) && /^https?:\/\//i.test(page)) {
+            html = fetchPage(page.replace(/\/?$/, "/"));
+        }
+
         var m = html.match(/encodedUrl\s*=\s*"([A-Za-z0-9+\/=_-]+)"/);
         if (m) {
             var path = b64decode(m[1]);
             console.log("embed path=" + path);
             if (path) {
                 var u = absUrl(path);
-                return JSON.stringify({ url: u, isEmbed: true, headers: headers, subtitles: [] });
+                // embed.php trả 403 nếu thiếu Referer của site -> tự tải kèm Referer rồi giải mã payload
+                var eh = { "User-Agent": UA, "Referer": page || (BASE + "/") };
+                var eHtml = "";
+                try {
+                    var er = httpRequest(u, { method: "GET", headers: eh });
+                    console.log("embed status=" + (er && er.status));
+                    eHtml = (er && er.body) ? er.body : "";
+                } catch (ee) { console.log("embed fetch error: " + ee); }
+                if (eHtml && /player-payload|data-payload|<iframe|\.m3u8/.test(eHtml)) {
+                    var res = parseEmbedResponse(eHtml, u);
+                    if (res && res !== "{}") return res;
+                }
+                return JSON.stringify({ url: u, isEmbed: true, headers: eh, subtitles: [] });
             }
         }
 
