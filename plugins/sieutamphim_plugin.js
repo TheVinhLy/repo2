@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.1
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.2
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,7 +13,7 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var PLUGIN_VER = "2.2.1";
+var PLUGIN_VER = "2.2.2";
 var DEBUG_SCREEN = true; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
 var LOGS = [];
 (function () {
@@ -370,8 +370,14 @@ function parseMovieDetail(html, apiUrl, datasend) {
                     list = parseWatchPage(h2).episodes;
                 }
                 if (list.length === 0) list = [{ name: "Xem phim", href: sv.href }];
-                servers.push({ name: sv.name, episodes: buildEpisodes(list) });
+                var isHx = /(^|[^a-z])hx([^a-z]|$)/i.test(sv.name) || /-hx-server/i.test(sv.href);
+                // HX = abyss: mảnh .fd mã hóa, app VaxPlayer không bắt được -> đẩy xuống cuối, ghi chú
+                servers.push({ name: isHx ? sv.name + " (web, app chưa hỗ trợ)" : sv.name, episodes: buildEpisodes(list), _hx: isHx });
             }
+            var okSv = [], hxSv = [];
+            for (var qi = 0; qi < servers.length; qi++) { (servers[qi]._hx ? hxSv : okSv).push(servers[qi]); }
+            servers = okSv.concat(hxSv);
+            for (var qj = 0; qj < servers.length; qj++) delete servers[qj]._hx;
             if (servers.length === 0) {
                 servers.push({ name: "Server", episodes: [{ name: "Xem phim", slug: "full", id: watch }] });
             }
