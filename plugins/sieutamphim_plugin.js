@@ -13,6 +13,18 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
+var DEBUG_SCREEN = true; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
+var LOGS = [];
+(function () {
+    try {
+        var orig = console.log;
+        console.log = function (s) {
+            LOGS.push(String(s));
+            try { orig.call(console, s); } catch (e) {}
+        };
+    } catch (e) {}
+})();
+
 var BASE = "https://www.sieutamphim.cloud";
 var UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
 var MAX_SERVERS = 12; // trang có tối đa khoảng 9 loại server (HX, VS, NC, KP, GR, VH, FS, OK, VK)
@@ -390,7 +402,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
 // =============================================================================
 
 // Bước 1: trang xem tập -> lấy link embed.php (đã mã hóa base64 trong script)
-function parseDetailResponse(html, apiUrl, datasend) {
+function parseDetailResponseInner(html, apiUrl, datasend) {
     try {
         html = html || "";
         console.log("DETAIL apiUrl=" + apiUrl + " htmlLen=" + html.length + " hasEncodedUrl=" + /encodedUrl/.test(html));
@@ -417,7 +429,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
                 var eHtml = "";
                 try {
                     var er = httpRequest(u, { method: "GET", headers: eh });
-                    console.log("embed status=" + (er && er.status));
+                    console.log("embed status=" + (er && er.status) + " len=" + ((er && er.body) ? er.body.length : 0));
                     eHtml = (er && er.body) ? er.body : "";
                 } catch (ee) { console.log("embed fetch error: " + ee); }
                 if (eHtml && /player-payload|data-payload|<iframe|\.m3u8/.test(eHtml)) {
@@ -451,10 +463,29 @@ function parseDetailResponse(html, apiUrl, datasend) {
     }
 }
 
+function asciiEsc(t) {
+    return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/[^\x20-\x7e\n]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; });
+}
+
+function parseDetailResponse(html, apiUrl, datasend) {
+    LOGS = [];
+    var res = parseDetailResponseInner(html, apiUrl, datasend);
+    if (!DEBUG_SCREEN) return res;
+    try {
+        var txt = "PLUGIN v2.1.1 DEBUG\n\n" + LOGS.join("\n") + "\n\nRESULT:\n" + String(res).substring(0, 700);
+        var page = '<html><body style="margin:0;padding:8px;background:#000;color:#0f0;font:11px monospace;white-space:pre-wrap;word-break:break-all">' + asciiEsc(txt) + '</body></html>';
+        return JSON.stringify({ url: "data:text/html;base64," + b64encode(page), isEmbed: true, headers: {}, subtitles: [] });
+    } catch (e) {
+        return res;
+    }
+}
+
 // Bước 2: embed.php -> player-payload (base64 -> rot13 -> link player thật)
 function parseEmbedResponse(html, sourceUrl) {
     try {
         html = html || "";
+        if (/^data:/i.test(sourceUrl || "")) return JSON.stringify({ url: sourceUrl, isEmbed: true, headers: {}, subtitles: [] });
         // App fetch lại chính trang tập (có encodedUrl, không có payload) -> giữ trang này cho WebView
         if (/encodedUrl\s*=/.test(html) && !/name="player-payload"/.test(html) && /^https?:/i.test(sourceUrl || "")) {
             return JSON.stringify({ url: String(sourceUrl).split("|")[0], isEmbed: true, headers: { "User-Agent": UA, "Referer": BASE + "/" }, subtitles: [] });
