@@ -32,7 +32,7 @@ function getManifest() {
         "type": "MOVIE",
         "layoutType": "VERTICAL",
         "playerType": "auto",
-        "debug": false
+        "debug": true
     });
 }
 
@@ -393,6 +393,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
 function parseDetailResponse(html, apiUrl, datasend) {
     try {
         html = html || "";
+        console.log("DETAIL apiUrl=" + apiUrl + " htmlLen=" + html.length + " hasEncodedUrl=" + /encodedUrl/.test(html));
         var page = (apiUrl || "").split("|")[0];
         var headers = { "User-Agent": UA, "Referer": page || (BASE + "/") };
 
@@ -421,7 +422,16 @@ function parseDetailResponse(html, apiUrl, datasend) {
                 } catch (ee) { console.log("embed fetch error: " + ee); }
                 if (eHtml && /player-payload|data-payload|<iframe|\.m3u8/.test(eHtml)) {
                     var res = parseEmbedResponse(eHtml, u);
-                    if (res && res !== "{}") return res;
+                    if (res && res !== "{}") {
+                        // Player cần chạy trong iframe với origin thật của site (data: URL bị chặn sessionStorage,
+                        // player.abyssplayer.com tự chuyển hướng khi mở trực tiếp) -> mở nguyên trang tập bằng WebView.
+                        var ro = JSON.parse(res);
+                        if (ro.isEmbed && /^data:/i.test(ro.url || "") && /^https?:/i.test(page)) {
+                            console.log("WebView mở trang tập: " + page);
+                            return JSON.stringify({ url: page, isEmbed: true, headers: headers, subtitles: [] });
+                        }
+                        return res;
+                    }
                 }
                 return JSON.stringify({ url: u, isEmbed: true, headers: eh, subtitles: [] });
             }
@@ -445,6 +455,10 @@ function parseDetailResponse(html, apiUrl, datasend) {
 function parseEmbedResponse(html, sourceUrl) {
     try {
         html = html || "";
+        // App fetch lại chính trang tập (có encodedUrl, không có payload) -> giữ trang này cho WebView
+        if (/encodedUrl\s*=/.test(html) && !/name="player-payload"/.test(html) && /^https?:/i.test(sourceUrl || "")) {
+            return JSON.stringify({ url: String(sourceUrl).split("|")[0], isEmbed: true, headers: { "User-Agent": UA, "Referer": BASE + "/" }, subtitles: [] });
+        }
         var m = html.match(/name="player-payload"\s+content="([^"]+)"/) || html.match(/data-payload="([^"]+)"/);
         var real = "";
         if (m) real = rot13(b64decode(m[1]));
