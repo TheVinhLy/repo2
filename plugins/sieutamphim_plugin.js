@@ -1,29 +1,38 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.art) - Plugin v2.0.0
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.1.0
+// Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
+//
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
 // tập /xem-phim/<slug>/tap-<số>-<server>-server
-// Player: iframe embed.php (base64) -> player-payload (base64 + rot13) -> abyss player
+// Luồng phát: trang tập -> encodedUrl (base64) -> embed.php -> player-payload (base64 + rot13)
+//             -> link player thật. Các loại player gặp trên web:
+//   - streamvsmov.com/video/<id>   (server VS) -> master.m3u8, phát bằng ExoPlayer
+//   - *.m3u8 / *.mp4               (server KP...) -> ExoPlayer
+//   - short.ink / short.icu        (server HX)  -> abyssplayer, bọc iframe, phát bằng WebView
+//   - streamc.xyz (NC), vk.com, ok.ru, drive.google.com, vidhold.com, f4scdn.com -> WebView
+// Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var BASE = "https://www.sieutamphim.art";
+var BASE = "https://www.sieutamphim.cloud";
 var UA = "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36";
+var MAX_SERVERS = 12; // trang có tối đa khoảng 9 loại server (HX, VS, NC, KP, GR, VH, FS, OK, VK)
 
 function getManifest() {
     return JSON.stringify({
         "id": "sieutamphim",
         "name": "Sưu Tầm Phim",
-        "version": "2.0.7",
-        "description": "Phim lồng tiếng, thuyết minh, tiếng Việt tại sieutamphim.art",
+        "version": "2.1.0",
+        "description": "Phim lồng tiếng, thuyết minh, tiếng Việt tại sieutamphim.cloud",
         "author": "TheVinhLy",
-        "baseUrl": "https://www.sieutamphim.art",
-        "iconUrl": "https://www.sieutamphim.art/wp-content/themes/sieutamphim/assets/logo.png",
-        "referrer": "https://www.sieutamphim.art/",
+        "baseUrl": BASE,
+        "iconUrl": BASE + "/wp-content/themes/sieutamphim/assets/logo.png",
+        "referrer": BASE + "/",
         "isEnabled": true,
         "isAdult": false,
         "type": "MOVIE",
         "layoutType": "VERTICAL",
         "playerType": "auto",
-        "debug": true
+        "debug": false
     });
 }
 
@@ -74,6 +83,7 @@ function getUrlList(slug, filtersJson) {
     try { filters = JSON.parse(filtersJson || "{}"); } catch (e) {}
     var page = parseInt(filters.page || 1, 10) || 1;
     var tag = filters.category || filters.country || filters.year || slug || "phim-moi";
+    tag = String(tag).split("|")[0].replace(/^\/+|\/+$/g, "");
     var url = BASE + "/tu-khoa/" + tag + "/";
     if (page > 1) url += "page/" + page + "/";
     return url;
@@ -122,13 +132,8 @@ function slugFromUrl(u) {
     return m ? m[1] : "";
 }
 
-// Proxy ảnh wsrv.nl (mặc định tắt: ảnh lỗi là do web chưa có file poster, proxy không cứu được)
-var USE_IMAGE_PROXY = false;
-
-function posterOf(slug, proxied) {
-    var u = BASE + "/wp-content/themes/sieutamphim/assets/posters/" + slug + ".webp";
-    if (proxied && USE_IMAGE_PROXY) return "https://wsrv.nl/?url=" + encodeURIComponent(u) + "&w=300&output=webp&default=" + encodeURIComponent(BASE + "/wp-content/themes/sieutamphim/assets/logo.png");
-    return u;
+function posterOf(slug) {
+    return BASE + "/wp-content/themes/sieutamphim/assets/posters/" + slug + ".webp";
 }
 
 function b64decode(str) {
@@ -199,7 +204,13 @@ function parseListResponse(html, apiUrl) {
             t = c.match(/class="tag-content"[^>]*>([\s\S]*?)<\/div>/);
             if (t) q = stripTags(t[1]);
 
-            movies.push({ id: slug, title: title, posterUrl: posterOf(slug, true), quality: q, slug: slug });
+            // Ưu tiên ảnh thật trong thẻ <img>, không có thì dùng đường dẫn poster theo slug
+            var poster = "";
+            t = c.match(/<img[^>]*\ssrc="([^"]+\/posters\/[^"]+)"/);
+            if (t) poster = decodeEntities(t[1]).replace(/\?v=\d+$/, "");
+            if (!poster) poster = posterOf(slug);
+
+            movies.push({ id: slug, title: title, posterUrl: poster, quality: q, slug: slug });
         }
 
         var cur = 1;
@@ -236,12 +247,12 @@ function parseWatchPage(html) {
     var re = /<a[^>]*href="([^"]*\/tap-[^"]*-server\/?)"[^>]*class="server-dropdown-item[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
     while ((m = re.exec(html)) !== null) {
         var nm = m[2].match(/class="server-item-name"[^>]*>([^<]+)</);
-        servers.push({ name: nm ? stripTags(nm[1]) : "Server", href: m[1], active: /is-active/.test(m[0]) });
+        servers.push({ name: nm ? stripTags(nm[1]) : "Server", href: decodeEntities(m[1]), active: /is-active/.test(m[0]) });
     }
     var re2 = /<a[^>]*href="([^"]*\/tap-[^"]*-server\/?)"[^>]*class="ep-card-item[^"]*"[^>]*>([\s\S]*?)<\/a>/g;
     while ((m = re2.exec(html)) !== null) {
         var en = m[2].match(/class="ep-name"[^>]*>([^<]+)</);
-        eps.push({ name: en ? stripTags(en[1]) : "Tập", href: m[1] });
+        eps.push({ name: en ? stripTags(en[1]) : "Tập", href: decodeEntities(m[1]) });
     }
     return { servers: servers, episodes: eps };
 }
@@ -263,13 +274,15 @@ function absUrl(u) {
     return u;
 }
 
-function buildEpisodes(list, serverName) {
-    var out = [];
+function buildEpisodes(list) {
+    var out = [], used = {};
     for (var i = 0; i < list.length; i++) {
         var h = list[i].href;
         var sm = h.match(/\/tap-(.*?)-([a-z0-9]+)-server/i);
         var key = sm ? (sm[2] + "-" + sm[1]) : ("ep" + i);
-        out.push({ name: list[i].name, slug: key, id: h });
+        if (used[key]) key = key + "-" + i; // tránh trùng slug giữa các tập
+        used[key] = true;
+        out.push({ name: list[i].name || ("Tập " + (i + 1)), slug: key, id: h });
     }
     return out;
 }
@@ -290,7 +303,6 @@ function parseMovieDetail(html, apiUrl, datasend) {
             title = t ? decodeEntities(t[1]).replace(/^\s*Xem Phim\s+/i, "").replace(/\s*Mới Nhất.*$/i, "").replace(/\s*[-|–]\s*Siêu Tầm Phim\s*$/i, "").trim() : "";
         }
         if (!title || /CẢNH BÁO|MẠO DANH/i.test(title)) title = slug.replace(/-/g, " ");
-        console.log("title=" + title + " | h1 warning=" + /MẠO DANH/i.test(html));
 
         var poster = "";
         t = html.match(/<meta property="og:image" content="([^"]+)"/);
@@ -327,7 +339,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
         var watch = "";
         t = html.match(/class="watch-movie"[^>]*>\s*<a[^>]*href="([^"]+)"/);
         if (t) watch = decodeEntities(t[1]);
-        if (!watch) { t = html.match(/href="([^"]*\/xem-phim\/[^"\/]+\/tap-[^"]*-server\/?)"/); if (t) watch = t[1]; }
+        if (!watch) { t = html.match(/href="([^"]*\/xem-phim\/[^"\/]+\/tap-[^"]*-server\/?)"/); if (t) watch = decodeEntities(t[1]); }
 
         var servers = [];
         if (watch) {
@@ -337,7 +349,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
             if (info.servers.length === 0 && info.episodes.length > 0) {
                 servers.push({ name: "Server", episodes: buildEpisodes(info.episodes) });
             }
-            for (var si = 0; si < info.servers.length && si < 5; si++) {
+            for (var si = 0; si < info.servers.length && si < MAX_SERVERS; si++) {
                 var sv = info.servers[si];
                 var list = info.episodes;
                 if (!sv.active) {
@@ -402,7 +414,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
         m = html.match(/<iframe[^>]*id="player-iframe"[^>]*\ssrc="(https?:[^"]+)"/);
         if (m) return JSON.stringify({ url: decodeEntities(m[1]), isEmbed: true, headers: headers, subtitles: [] });
         m = html.match(/(https?:\/\/[^"'\\\s<>]+\.m3u8[^"'\\\s<>]*)/);
-        if (m) return JSON.stringify({ url: m[1], isEmbed: false, headers: headers, subtitles: [] });
+        if (m) return JSON.stringify({ url: m[1], isEmbed: false, mimeType: "application/x-mpegURL", headers: headers, subtitles: [] });
 
         console.log("Không tìm thấy player trong trang");
         return "{}";
@@ -419,11 +431,10 @@ function parseEmbedResponse(html, sourceUrl) {
         var m = html.match(/name="player-payload"\s+content="([^"]+)"/) || html.match(/data-payload="([^"]+)"/);
         var real = "";
         if (m) real = rot13(b64decode(m[1]));
-        console.log("player payload -> " + real);
 
         if (!real) {
             var ifm = html.match(/<iframe[^>]*\ssrc="(https?:[^"]+)"/);
-            if (ifm) real = decodeEntities(ifm[1]);
+            if (ifm) real = ifm[1];
         }
         if (!real) {
             var m3 = html.match(/(https?:\/\/[^"'\\\s<>]+\.m3u8[^"'\\\s<>]*)/);
@@ -431,10 +442,21 @@ function parseEmbedResponse(html, sourceUrl) {
         }
         if (!real) return "{}";
 
+        // Link VK có "&#038;" -> phải giải mã, nếu không sẽ mất tham số id/hd
+        real = decodeEntities(real);
+        console.log("player payload -> " + real);
+
         var headers = { "User-Agent": UA, "Referer": BASE + "/" };
 
-        // Player VSmov (streamvsmov.com/video/<id>) -> phát thẳng master.m3u8 bằng ExoPlayer, không cần WebView
-        var vm = real.match(/^(https?:\/\/[^\/]+)\/video\/([0-9a-fA-F\-]{20,})/);
+        // Link media trực tiếp (server KP...): ExoPlayer phát luôn
+        if (/\.m3u8|\.mp4/i.test(real)) {
+            var direct = real.replace(/([?&])autoplay=1$/, "").replace(/\?$/, "");
+            return JSON.stringify({ url: direct, isEmbed: false, mimeType: /\.m3u8/i.test(real) ? "application/x-mpegURL" : "video/mp4", headers: headers, subtitles: [] });
+        }
+
+        // Player VSmov (streamvsmov.com/video/<id>) -> master.m3u8, phát bằng ExoPlayer.
+        // Nếu không lấy được master.m3u8 thì quay về trình phát nhúng (WebView).
+        var vm = real.match(/^(https?:\/\/[^\/]+)\/video\/([A-Za-z0-9_-]{20,})/);
         if (vm) {
             var master = vm[1] + "/stream/" + vm[2] + "/master.m3u8";
             var sets = [
@@ -455,25 +477,6 @@ function parseEmbedResponse(html, sourceUrl) {
             return JSON.stringify({ url: real, isEmbed: true, headers: headers, subtitles: [] });
         }
 
-        if (/\.m3u8|\.mp4/i.test(real)) {
-            return JSON.stringify({ url: real, isEmbed: false, mimeType: /\.m3u8/i.test(real) ? "application/x-mpegURL" : "video/mp4", headers: headers, subtitles: [] });
-        }
-
-        // Player VS (streamvsmov...): /video/<id> -> master.m3u8 trực tiếp, phát bằng ExoPlayer (không bị hộp thoại PiP)
-        var vm = real.match(/^(https?:\/\/[^\/]+)\/video\/([A-Za-z0-9_-]+)/);
-        if (vm) {
-            var master = vm[1] + "/stream/" + vm[2] + "/master.m3u8";
-            var vh = { "User-Agent": UA, "Referer": vm[1] + "/", "Origin": vm[1] };
-            var ok = true;
-            try {
-                var rr = httpRequest(master, { method: "GET", headers: vh });
-                var okBody = (rr && rr.body) || "";
-                console.log("VS master status=" + (rr && rr.status) + " len=" + okBody.length);
-                ok = !!(rr && rr.status === 200 && okBody.indexOf("#EXTM3U") >= 0);
-            } catch (ev) { console.log("VS master error: " + ev); ok = false; }
-            if (ok) return JSON.stringify({ url: master, isEmbed: false, headers: vh, subtitles: [] });
-        }
-
         // short.ink / short.icu -> abyssplayer; bọc trong iframe để tránh bị chuyển hướng
         real = real.replace(/https?:\/\/(short\.ink|short\.icu)\//, "https://player.abyssplayer.com/");
         if (/abyss/i.test(real)) {
@@ -486,6 +489,8 @@ function parseEmbedResponse(html, sourceUrl) {
                 subtitles: []
             });
         }
+
+        // Các player còn lại (streamc, vk, ok.ru, google drive, vidhold, f4scdn...): WebView
         return JSON.stringify({ url: real, isEmbed: true, headers: headers, subtitles: [] });
     } catch (e) {
         console.log("parseEmbedResponse error: " + e);
@@ -512,7 +517,12 @@ function parseCategoriesResponse(html) {
         { name: "Bản Quyền", slug: "ban-quyen" },
         { name: "VietSub", slug: "vietsub" },
         { name: "VietDub", slug: "vietdub" },
-        { name: "Voice-Over", slug: "voice-over" }
+        { name: "Voice-Over", slug: "voice-over" },
+        { name: "Subtitle", slug: "subtitle" },
+        { name: "Dubbing", slug: "dubbing" },
+        { name: "ADR", slug: "adr" },
+        { name: "Remux", slug: "remux" },
+        { name: "Record", slug: "record" }
     ]);
 }
 
@@ -538,8 +548,18 @@ function parseCountriesResponse(html) {
     ]);
 }
 
+// Lấy danh sách năm có thật trên web (link /tu-khoa/<năm>/), không có thì dùng dải mặc định
 function parseYearsResponse(html) {
+    var found = {}, list = [], m;
+    var re = /\/tu-khoa\/((?:19|20)\d{2})\//g;
+    while ((m = re.exec(html || "")) !== null) {
+        if (!found[m[1]]) { found[m[1]] = true; list.push(m[1]); }
+    }
+    if (list.length === 0) {
+        for (var y = 2026; y >= 2011; y--) list.push(String(y));
+    }
+    list.sort(function (a, b) { return parseInt(b, 10) - parseInt(a, 10); });
     var out = [];
-    for (var y = 2026; y >= 2011; y--) out.push({ name: String(y), slug: String(y) });
+    for (var i = 0; i < list.length; i++) out.push({ name: list[i], slug: list[i] });
     return JSON.stringify(out);
 }

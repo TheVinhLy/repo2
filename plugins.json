@@ -33,16 +33,9 @@
         {
             "id": "sieutamphim",
             "name": "Sưu Tầm Phim",
-            "version": "2.0.7",
+            "version": "2.1.0",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieutamphim_plugin.js",
-            "iconUrl": "https://www.sieutamphim.art/wp-content/themes/sieutamphim/assets/logo.png"
-        },
-        {
-            "id": "sieutamphimembed",
-            "name": "Sưu Tầm Phim (Embed)",
-            "version": "1.0.4",
-            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieutamphim_embed_plugin.js",
-            "iconUrl": "https://www.sieutamphim.art/wp-content/themes/sieutamphim/assets/logo.png"
+            "iconUrl": "https://www.sieutamphim.cloud/wp-content/themes/sieutamphim/assets/logo.png"
         },
         {
             "id": "phimhdcs",
