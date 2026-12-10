@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.9
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.3.0
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,7 +13,7 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var PLUGIN_VER = "2.2.9";
+var PLUGIN_VER = "2.3.0";
 var DEBUG_SCREEN = false; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
 var DEBUG_DESC = true; // hiện khối [DEBUG] trong phần Nội dung phim
 var LOGS = [];
@@ -566,7 +566,7 @@ function parseEmbedResponse(html, sourceUrl) {
         real = real.replace(/https?:\/\/(short\.ink|short\.icu)\//, "https://player.abyssplayer.com/");
         if (/abyss/i.test(real)) {
             var wrap = '<html style="height:100%"><body style="margin:0;padding:0;height:100%;background:#000;overflow:hidden;">' +
-                '<iframe src="' + real + '" style="position:absolute;top:50%;left:50%;width:88vw;height:88vh;transform:translate(-50%,-50%);border:none;background:#000;" allowfullscreen></iframe></body></html>';
+                '<iframe src="' + real + '" style="position:absolute;top:0;left:0;width:100%;height:100%;border:none;background:#000;" allowfullscreen></iframe></body></html>';
             return JSON.stringify({ url: "data:text/html;base64," + b64encode(wrap), isEmbed: true, headers: headers, subtitles: [] });
         }
 

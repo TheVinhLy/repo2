@@ -33,7 +33,7 @@
         {
             "id": "sieutamphim",
             "name": "Sưu Tầm Phim",
-            "version": "2.2.9",
+            "version": "2.3.0",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieutamphim_plugin.js",
             "iconUrl": "https://www.sieutamphim.cloud/wp-content/themes/sieutamphim/assets/logo.png"
         },
