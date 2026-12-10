@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.3
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.4
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,7 +13,7 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var PLUGIN_VER = "2.2.3";
+var PLUGIN_VER = "2.2.4";
 var DEBUG_SCREEN = true; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
 var LOGS = [];
 (function () {
@@ -301,6 +301,7 @@ function buildEpisodes(list) {
 }
 
 function parseMovieDetail(html, apiUrl, datasend) {
+    var onlyHx = false;
     try {
         html = html || "";
         var slug = slugFromUrl(apiUrl);
@@ -377,6 +378,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
             var okSv = [], hxSv = [];
             for (var qi = 0; qi < servers.length; qi++) { (servers[qi]._hx ? hxSv : okSv).push(servers[qi]); }
             servers = okSv.concat(hxSv);
+            onlyHx = okSv.length === 0 && hxSv.length > 0;
             for (var qj = 0; qj < servers.length; qj++) delete servers[qj]._hx;
             if (servers.length === 0) {
                 servers.push({ name: "Server", episodes: [{ name: "Xem phim", slug: "full", id: watch }] });
@@ -402,6 +404,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
 
         return JSON.stringify({
             id: slug,
+            playerType: onlyHx ? "embed" : undefined,
             title: title,
             posterUrl: poster,
             backdropUrl: poster,
