@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.1.0
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.0
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,6 +13,7 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
+var PLUGIN_VER = "2.2.0";
 var DEBUG_SCREEN = true; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
 var LOGS = [];
 (function () {
@@ -32,8 +33,8 @@ var MAX_SERVERS = 12; // trang có tối đa khoảng 9 loại server (HX, VS, N
 function getManifest() {
     return JSON.stringify({
         "id": "sieutamphim",
-        "name": "Sưu Tầm Phim",
-        "version": "2.1.0",
+        "name": "Sưu Tầm Phim v" + PLUGIN_VER,
+        "version": PLUGIN_VER,
         "description": "Phim lồng tiếng, thuyết minh, tiếng Việt tại sieutamphim.cloud",
         "author": "TheVinhLy",
         "baseUrl": BASE,
@@ -376,6 +377,23 @@ function parseMovieDetail(html, apiUrl, datasend) {
             }
         }
 
+        if (DEBUG_SCREEN) {
+            // Chạy thử luôn bước lấy link của tập đầu tiên và in kết quả vào phần mô tả phim
+            var dbg = "[DEBUG v" + PLUGIN_VER + "]\n";
+            try {
+                var ep0 = servers.length && servers[0].episodes.length ? servers[0].episodes[0] : null;
+                dbg += "watch=" + watch + "\nservers=" + servers.length + " ep0=" + (ep0 ? ep0.id : "none") + "\n";
+                if (ep0 && /^https?:/i.test(ep0.id)) {
+                    var pg = fetchPage(ep0.id);
+                    dbg += "pageLen=" + pg.length + " hasEncodedUrl=" + /encodedUrl/.test(pg) + "\n";
+                    LOGS = [];
+                    var pr = parseDetailResponseInner(pg, ep0.id, "");
+                    dbg += LOGS.join("\n") + "\nRESULT=" + String(pr).substring(0, 400) + "\n";
+                }
+            } catch (de) { dbg += "probe error: " + de + "\n"; }
+            desc = dbg + "\n" + desc;
+        }
+
         return JSON.stringify({
             id: slug,
             title: title,
@@ -473,7 +491,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
     var res = parseDetailResponseInner(html, apiUrl, datasend);
     if (!DEBUG_SCREEN) return res;
     try {
-        var txt = "PLUGIN v2.1.1 DEBUG\n\n" + LOGS.join("\n") + "\n\nRESULT:\n" + String(res).substring(0, 700);
+        var txt = "PLUGIN v" + PLUGIN_VER + " DEBUG\n\n" + LOGS.join("\n") + "\n\nRESULT:\n" + String(res).substring(0, 700);
         var page = '<html><body style="margin:0;padding:8px;background:#000;color:#0f0;font:11px monospace;white-space:pre-wrap;word-break:break-all">' + asciiEsc(txt) + '</body></html>';
         return JSON.stringify({ url: "data:text/html;base64," + b64encode(page), isEmbed: true, headers: {}, subtitles: [] });
     } catch (e) {
