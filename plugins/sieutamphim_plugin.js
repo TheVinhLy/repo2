@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.8
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.9
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,7 +13,7 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var PLUGIN_VER = "2.2.8";
+var PLUGIN_VER = "2.2.9";
 var DEBUG_SCREEN = false; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
 var DEBUG_DESC = true; // hiện khối [DEBUG] trong phần Nội dung phim
 var LOGS = [];
@@ -465,15 +465,6 @@ function parseDetailResponseInner(html, apiUrl, datasend) {
                     if (res && res !== "{}") {
                         // Player cần chạy trong iframe với origin thật của site (data: URL bị chặn sessionStorage,
                         // player.abyssplayer.com tự chuyển hướng khi mở trực tiếp) -> mở nguyên trang tập bằng WebView.
-                        var ro = JSON.parse(res);
-                        if (/abysscdn\.com/.test(ro.url || "") && /^https?:/i.test(page)) {
-                            console.log("WebView mở trang tập (abyss): " + page);
-                            return JSON.stringify({ url: page, isEmbed: false, headers: headers, subtitles: [] });
-                        }
-                        if (ro.isEmbed && /^data:/i.test(ro.url || "") && /^https?:/i.test(page)) {
-                            console.log("WebView mở trang tập: " + page);
-                            return JSON.stringify({ url: page, isEmbed: true, headers: headers, subtitles: [] });
-                        }
                         return res;
                     }
                 }
@@ -572,9 +563,11 @@ function parseEmbedResponse(html, sourceUrl) {
         }
 
         // short.ink / short.icu -> abyssplayer; bọc trong iframe để tránh bị chuyển hướng
-        real = real.replace(/https?:\/\/(short\.ink|short\.icu)\//, "https://abysscdn.com/");
+        real = real.replace(/https?:\/\/(short\.ink|short\.icu)\//, "https://player.abyssplayer.com/");
         if (/abyss/i.test(real)) {
-            return JSON.stringify({ url: real, isEmbed: false, headers: { "User-Agent": UA, "Referer": sourceUrl && /^https?:/i.test(sourceUrl) ? sourceUrl : BASE + "/" }, subtitles: [] });
+            var wrap = '<html style="height:100%"><body style="margin:0;padding:0;height:100%;background:#000;overflow:hidden;">' +
+                '<iframe src="' + real + '" style="position:absolute;top:50%;left:50%;width:88vw;height:88vh;transform:translate(-50%,-50%);border:none;background:#000;" allowfullscreen></iframe></body></html>';
+            return JSON.stringify({ url: "data:text/html;base64," + b64encode(wrap), isEmbed: true, headers: headers, subtitles: [] });
         }
 
         // Các player còn lại (streamc, vk, ok.ru, google drive, vidhold, f4scdn...): WebView
