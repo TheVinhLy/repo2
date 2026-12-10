@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.7
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.8
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,7 +13,7 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var PLUGIN_VER = "2.2.7";
+var PLUGIN_VER = "2.2.8";
 var DEBUG_SCREEN = false; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
 var DEBUG_DESC = true; // hiện khối [DEBUG] trong phần Nội dung phim
 var LOGS = [];
@@ -466,7 +466,7 @@ function parseDetailResponseInner(html, apiUrl, datasend) {
                         // Player cần chạy trong iframe với origin thật của site (data: URL bị chặn sessionStorage,
                         // player.abyssplayer.com tự chuyển hướng khi mở trực tiếp) -> mở nguyên trang tập bằng WebView.
                         var ro = JSON.parse(res);
-                        if (ro.isEmbed && /abysscdn\.com/.test(res) && !/^data:/i.test(ro.url || "")) {
+                        if (/abysscdn\.com/.test(ro.url || "") && /^https?:/i.test(page)) {
                             console.log("WebView mở trang tập (abyss): " + page);
                             return JSON.stringify({ url: page, isEmbed: false, headers: headers, subtitles: [] });
                         }
