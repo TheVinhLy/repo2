@@ -176,6 +176,13 @@
             "version": "1.0.4",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porntrex_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porntrex.ico"
+        },
+        {
+            "id": "phimxem4k",
+            "name": "PhimXem4K",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimxem4k_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimxem4k.ico"
         }
     ]
 }
