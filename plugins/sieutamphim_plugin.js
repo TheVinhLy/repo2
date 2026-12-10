@@ -1,5 +1,5 @@
 // =============================================================================
-// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.5
+// Siêu Tầm Phim (https://www.sieutamphim.cloud) - Plugin v2.2.6
 // Bản gộp của sieutamphim_plugin.js (ExoPlayer) + sieutamphim_embed_plugin.js (WebView).
 //
 // Web WordPress: danh sách /tu-khoa/<slug>/, phim /xem-phim/<slug>/,
@@ -13,8 +13,9 @@
 // Tên miền cũ sieutamphim.art tự chuyển hướng 301 sang .cloud.
 // =============================================================================
 
-var PLUGIN_VER = "2.2.5";
-var DEBUG_SCREEN = true; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
+var PLUGIN_VER = "2.2.6";
+var DEBUG_SCREEN = false; // true: hiện log lên màn hình thay cho video (để chụp ảnh gửi dev). Xong thì đặt false.
+var DEBUG_DESC = true; // hiện khối [DEBUG] trong phần Nội dung phim
 var LOGS = [];
 (function () {
     try {
@@ -385,7 +386,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
             }
         }
 
-        if (DEBUG_SCREEN) {
+        if (DEBUG_DESC) {
             // Chạy thử luôn bước lấy link của tập đầu tiên và in kết quả vào phần mô tả phim
             var dbg = "[DEBUG v" + PLUGIN_VER + "]\n";
             try {
