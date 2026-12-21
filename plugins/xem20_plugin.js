@@ -250,7 +250,7 @@ function getManifest() {
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Hỗ trợ cơ chế Hybrid: Tự động dùng tài khoản hệ thống dùng chung hoặc tài khoản cá nhân nếu bạn đã đăng nhập qua WebView.",
     layoutType: "VERTICAL",
-    "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/xem20.png",
+    "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20.ico",
     playerType: "exoplayer",
     referrer: BASE + "/",
     imageReferer: BASE + "/",

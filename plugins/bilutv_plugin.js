@@ -12,7 +12,7 @@ function getManifest() {
         "version": "2.3",
         "baseUrl": "https://bilutv.asia",
       	"info":"",
-        "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/bilutv.png",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilutv.ico",
         "isEnabled": true,
         "author": "Alokillgtv",
         "type": "MOVIE",

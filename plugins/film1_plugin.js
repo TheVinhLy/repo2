@@ -187,7 +187,7 @@ function getManifest() {
         author: "VAX",
         description: "Film 1, nguồn phim chất lượng có 4K.",
         BASEURL: BASEURL,
-        iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film1.png",
+        iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film1.ico",
         isEnabled: true,
         isAdult: false,
         type: "MOVIE",

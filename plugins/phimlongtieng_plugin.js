@@ -12,7 +12,7 @@ function getManifest() {
       "author": "Alokillgtv",
       "info": "Stream abyss native (playhydrax/?v=) qua AbyssPlayer + fallback HLS relay.",
       "baseUrl": "https://www.baprangtv.com",
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimlongtieng.png",
+      "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimlongtieng.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": false,

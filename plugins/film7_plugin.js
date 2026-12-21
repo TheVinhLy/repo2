@@ -333,7 +333,7 @@ function getManifest() {
             "author": "aokillgtv",
             "info": "Kho phim Studio Universal trên FPT Play. Hỗ trợ Widevine/Sigma.",
             "baseUrl": WEB,
-            "iconUrl": "https://vaxplugin.alokillgtv02.workers.dev/img/icon2/film7.png",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film7.ico",
             "isEnabled": true,
             "isAdult": false,
             "adblock": false,

@@ -15,7 +15,7 @@ function getManifest() {
       },
     info: "",
     BASEURL: BASEURL,
-    iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/novahd.png",
+    iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/novahd.ico",
     isEnabled: true,
     "adblock": false,
     "author": "Alokillgtv",

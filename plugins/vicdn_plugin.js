@@ -10,7 +10,7 @@ function getManifest() {
     "version": "2.7",
     info: "Nguồn phim vietsub và thuyết minh mới.\n\n Hỗ trợ lồng tiếng và có tốc độ phát rất nhanh.",
     baseUrl: "https://vicdn.cc",
-    iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/vicdn.png",
+    iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vicdn.ico",
     isEnabled: true,
     "adblock": false,
     type: "MOVIE",

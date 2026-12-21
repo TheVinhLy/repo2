@@ -101,7 +101,7 @@ function getManifest() {
         "author": "alokillgtv",
         "info": "Film4K — media qua film4k.pl để PngPolyglot giải mã, hỗ trợ play-ticket.",
         BASEURL: SITE,
-        "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film4k.png",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film4k.ico",
         "isEnabled": true,
         "isAdult": false,
         "adblock": false,

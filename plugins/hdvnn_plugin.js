@@ -11,7 +11,7 @@ function getManifest() {
       "version": "3.1.0",
       "author": "Alokillgtv",
       "baseUrl": BASEURL,
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/hdvnn.png",
+      "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hdvnn.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": false,

@@ -16,7 +16,7 @@ function getManifest() {
       "headers":{
           "X-VAX-YB": "deo_co_gi_de_coi"
       },
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/4kav.png",
+      "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/4kav.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": false,

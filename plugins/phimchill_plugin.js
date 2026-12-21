@@ -10,7 +10,7 @@ function getManifest() {
         "description": "Phim online",
         "version": "4.0",             
         "baseUrl": BASEURL,
-        "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimchill.png", 
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimchill.ico", 
         "isEnabled": true,
       "author": "Alokillgtv",
         "type": "MOVIE",

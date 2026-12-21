@@ -3010,7 +3010,7 @@ function getManifest() {
     baseUrl: BASE_URL,
     referrer: REFERER,
     imageReferer: REFERER,
-    iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/iqiyi.png",
+    iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/iqiyi.ico",
     isEnabled: true,
     isAdult: false,
     type: "MOVIE",

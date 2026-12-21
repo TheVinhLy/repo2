@@ -14,7 +14,7 @@ function getManifest() {
       "version": "2.6.2",
       "author": "Alokillgtv",
       "BASEURL": "https://www.rophim.ad",
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/rophim.png",
+      "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/rophim.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": false,

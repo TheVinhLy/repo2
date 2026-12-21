@@ -65,7 +65,7 @@ function getManifest() {
         "name": "Phim NguonC VIP",
         "version": "3.3",
         "baseUrl": "https://phim.nguonc.com",
-        "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/nguoncnew.png",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nguoncnew.ico",
         "isEnabled": true,
         "type": "MOVIE",
         "popup_html": popuphtml,

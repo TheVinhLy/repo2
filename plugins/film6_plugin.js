@@ -333,7 +333,7 @@ function getManifest() {
             "author": "aokillgtv",
             "info": "Toàn bộ phim lẻ, phim bộ và thể loại FPT Play. Hỗ trợ Widevine/Sigma.",
             "baseUrl": WEB,
-            "iconUrl": "https://vaxplugin.alokillgtv02.workers.dev/img/icon2/film6.png",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film6.ico",
             "isEnabled": true,
             "isAdult": false,
             "adblock": false,

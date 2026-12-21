@@ -28,7 +28,7 @@ function getManifest() {
         "name": "Sưu Tầm Phim",
         "version": "3.12",
         "baseUrl": BASE_URL,
-        "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/sieutamphim.png",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieutamphim.ico",
         "isEnabled": true,
         "isAdult": false,
         "type": "MOVIE",

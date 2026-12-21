@@ -14,7 +14,7 @@ function getManifest() {
       "author": "Alokillgtv",
       "info": "",
       "baseUrl": BASEURL,
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/dailymotion.png",
+      "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dailymotion.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": false,

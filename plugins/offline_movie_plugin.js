@@ -51,7 +51,7 @@ function getManifest() {
     "author": "Gom Hết",
     "info": "Danh sách phim/tập đã tải về máy. Phát offline, không cần mạng.",
     "baseUrl": "",
-    "iconUrl": "https://vaxplugins.alokillgtv05.workers.dev/img/icon2/offline_movie.png",
+    "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_movie.ico",
     "playerType": "exoplayer",
     "type": OFF_MANIFEST_TYPE,
     "isEnabled": true,

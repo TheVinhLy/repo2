@@ -12,7 +12,7 @@ function getManifest() {
       "author": "Alokillgtv",
       "info": "",
       "baseUrl": BASEURL,
-      "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/vn2c.png",
+      "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vn2c.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": false,

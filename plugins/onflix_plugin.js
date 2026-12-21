@@ -9,7 +9,7 @@ function getManifest() {
 		"version": "2.3",
 		"baseUrl": "https://onflix.lat",
     "info": "",
-		"iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/onflix.png",
+		"iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/onflix.ico",
 		"isEnabled": true,
     "layoutType": "HORIZONTAL",
 		"type": "MOVIE",

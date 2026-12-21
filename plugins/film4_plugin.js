@@ -25,7 +25,7 @@ function getManifest() {
     version:     "1.0.23",
     author:      "Alokillgtv",
     BASEURL:     BASEURL,
-    iconUrl:     "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film4.png",
+    iconUrl:     "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film4.ico",
     isEnabled:   true,
     isAdult:     false,
     type:        "MOVIE",

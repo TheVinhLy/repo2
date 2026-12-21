@@ -202,7 +202,7 @@ function manifest() {
         fallbackUrls: ["https://phimnet.online"],
         referrer: BASEURL + "/",
         imageReferer: BASEURL + "/",
-        iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimnet.png",
+        iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimnet.ico",
         isEnabled: true,
         isAdult: false,
         debug: false,

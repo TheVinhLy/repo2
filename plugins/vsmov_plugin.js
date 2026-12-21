@@ -10,7 +10,7 @@ function getManifest() {
     "version": "2.4",
     info: "",
     baseUrl: "https://vsmov.com",
-    iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/vsmov.png",
+    iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vsmov.ico",
     isEnabled: true,
     "adblock": false,
     type: "MOVIE",

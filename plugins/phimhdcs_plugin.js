@@ -10,7 +10,7 @@ function getManifest() {
         "name": "PhimHDCS",
         "version": "1.4.1",
         "baseUrl": "https://phimhdcss.com",
-        "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/phimhdcs.png",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimhdcs.ico",
         "isEnabled": true,
         "playerType": "exoplayer",
         "type": "MOVIE"

@@ -291,7 +291,7 @@ function getManifest() {
             "author": "aokillgtv",
             "info": "Kho phim tổng hợp. Xem thuyết minh và vietsub siêu hay. Server siêu nhanh và mượt. Tuy nhiên vài phim bị đánh bản quyền không xem được, bạn lưu ý cái này.",
             "baseUrl": WEB,
-            "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/film5.png",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film5.ico",
             "isEnabled": true,
             "isAdult": false,
             "adblock": false,

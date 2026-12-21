@@ -284,7 +284,7 @@ function getManifest() {
         version: "1.5.0",
         description: "Nguồn phim nước ngoài có chất lượng cao, 4K xem mượt. Phụ đề việt. (embed vidfast/cinesrc -> WebView+sniffer)",
         BASEURL: DEXTER_BASE,
-        iconUrl: "https://vaxplugin.alokillgtv.workers.dev/img/icon2/dexter.png",
+        iconUrl: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dexter.ico",
         referrer: DEXTER_BASE + "/",
         isEnabled: true,
         isAdult: false,

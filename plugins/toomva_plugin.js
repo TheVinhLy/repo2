@@ -14,7 +14,7 @@ function getManifest() {
       "author": "alokillgtv",
       "info": "Nguồn phim song ngữ Anh-Việt từ Toomva.com\nPhụ đề EN + VI tách rời (.vtt), có 2 server dự phòng.",
       "baseUrl": BASEURL,
-       "iconUrl": "https://vaxplugin.alokillgtv.workers.dev/img/icon2/toomva.png",
+       "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/toomva.ico",
       "isEnabled": true,
       "isAdult": false,
       "adblock": true,
