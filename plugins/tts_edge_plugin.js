@@ -1,6 +1,6 @@
 // =============================================================================
 // TTS Edge Neural - Lồng tiếng realtime cho VaxPlayer (type TTS)
-// Engine: Microsoft Edge Read-Aloud (WebSocket, qua bridge wsRequest của app)
+// Engine: Bing Translator TTS (HTTP) -> Edge Read-Aloud (WebSocket) -> Google
 // Dự phòng: Google Translate TTS (HTTP, app tự tải audioUrl)
 // App gọi: getVoices() -> danh sách giọng ; synthesize(json) -> audio từng câu phụ đề
 // =============================================================================
@@ -13,16 +13,18 @@ var EDGE_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHT
 
 // id -> cấu hình giọng
 var VOICES = [
-    { id: "edge_hoaimy", name: "vi-VN-HoaiMyNeural", displayName: "Hoài My (Nữ - Edge)", gender: "female", description: "Giọng nữ miền Bắc, tự nhiên" },
-    { id: "edge_namminh", name: "vi-VN-NamMinhNeural", displayName: "Nam Minh (Nam - Edge)", gender: "male", description: "Giọng nam miền Bắc, trầm ấm" },
-    { id: "google_vi", name: "google", displayName: "Google (Nữ - Nhanh nhất)", gender: "female", description: "Google Translate, nhẹ và nhanh" }
+    { id: "edge_hoaimy", name: "vi-VN-HoaiMyNeural", g: "Female", displayName: "Hoài My (Nữ Bắc)", gender: "female", description: "Giọng nữ miền Bắc, tự nhiên" },
+    { id: "edge_ava", name: "en-US-AvaMultilingualNeural", g: "Female", displayName: "Ava (Nữ Bắc - trẻ)", gender: "female", description: "Giọng nữ trẻ, đọc tiếng Việt" },
+    { id: "edge_emma", name: "en-US-EmmaMultilingualNeural", g: "Female", displayName: "Emma (Nữ Bắc - ấm)", gender: "female", description: "Giọng nữ ấm, đọc tiếng Việt" },
+    { id: "edge_namminh", name: "vi-VN-NamMinhNeural", g: "Male", displayName: "Nam Minh (Nam Bắc)", gender: "male", description: "Giọng nam miền Bắc, trầm ấm" },
+    { id: "google_vi", name: "google", g: "Female", displayName: "Google (Nữ - Nhanh nhất)", gender: "female", description: "Google Translate, nhẹ và nhanh" }
 ];
 
 function getManifest() {
     return JSON.stringify({
         id: "tts_edge",
         name: "TTS Edge Neural (Lồng tiếng Việt)",
-        version: "1.0.0",
+        version: "1.1.0",
         baseUrl: "https://speech.platform.bing.com",
         iconUrl: RAW + "tts_edge.ico",
         isEnabled: true,
@@ -45,6 +47,7 @@ function getVoices() {
             category: "TTS Edge Neural",
             description: v.description,
             engineType: "js_api",
+            sampleUrl: RAW + "tts_samples/" + v.id + ".mp3",
             isSubtitleToVoice: false,
             isPro: false
         });
@@ -68,10 +71,58 @@ function synthesize(input) {
     var pct = _ratePercent(text, Number(req.rate) || 1, Number(req.durationMs) || 0);
 
     if (voice.name !== "google") {
-        var b64 = _edgeSynth(text, voice, pct);
+        var b64 = _bingSynth(text, voice, pct) || _edgeSynth(text, voice, pct);
         if (b64) return JSON.stringify({ format: "mp3", audioBase64: b64 });
+        _warn("TTS Edge lỗi, tạm dùng giọng Google");
     }
     return JSON.stringify({ format: "mp3", audioUrl: _googleUrl(text, pct), headers: { "User-Agent": "Mozilla/5.0" } });
+}
+
+var _warned = 0;
+function _warn(m) {
+    var now = Date.now();
+    if (now - _warned > 60000) { _warned = now; try { toast(m); } catch (e) {} }
+}
+
+// ---------------------------------------------------------------------------
+// Bing Translator TTS (HTTP POST, cùng giọng Neural của Edge). Token sống ~1 giờ
+// ---------------------------------------------------------------------------
+var BING_UA = "Mozilla/5.0 (Linux; Android 13; SM-S908B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36";
+var _bing = { ig: "", iid: "", key: "", token: "", exp: 0, n: 0 };
+
+function _bingToken(force) {
+    if (!force && _bing.token && Date.now() < _bing.exp) return true;
+    var r = httpRequest("https://www.bing.com/translator", { method: "GET", headers: { "User-Agent": BING_UA, "Accept-Language": "vi-VN,vi;q=0.9" }, timeoutMs: 8000 });
+    var h = (r && r.body) ? String(r.body) : "";
+    var ig = /IG:"([0-9A-F]+)"/.exec(h);
+    var iid = /data-iid="(translator\.\d+)"/.exec(h);
+    var ap = /params_AbusePreventionHelper\s*=\s*\[(\d+),"([^"]+)",(\d+)\]/.exec(h);
+    if (!ig || !ap) return false;
+    _bing = { ig: ig[1], iid: iid ? iid[1] : "translator.5023", key: ap[1], token: ap[2],
+        exp: Date.now() + Math.min(Number(ap[3]) || 3600000, 3600000) - 120000, n: 1 };
+    return true;
+}
+
+function _bingSynth(text, voice, pct) {
+    if (typeof httpRequest !== "function") return "";
+    for (var attempt = 0; attempt < 2; attempt++) {
+        if (!_bingToken(attempt > 0)) return "";
+        var ssml = "<speak version='1.0' xml:lang='vi-VN'><voice xml:lang='vi-VN' xml:gender='" + voice.g +
+            "' name='" + voice.name + "'><prosody rate='" + (pct >= 0 ? "+" : "") + pct + "%'>" + _xml(text) +
+            "</prosody></voice></speak>";
+        _bing.n++;
+        var r = httpRequest("https://www.bing.com/tfettts?isVertical=1&&IG=" + _bing.ig + "&IID=" + _bing.iid + "." + _bing.n, {
+            method: "POST",
+            headers: { "User-Agent": BING_UA, "Content-Type": "application/x-www-form-urlencoded", "Referer": "https://www.bing.com/translator" },
+            body: "ssml=" + encodeURIComponent(ssml) + "&token=" + encodeURIComponent(_bing.token) + "&key=" + encodeURIComponent(_bing.key),
+            responseEncoding: "base64",
+            timeoutMs: 8000
+        });
+        var b = r && r.body ? String(r.body) : "";
+        if (r && r.status === 200 && b.length > 400 && b.charAt(0) !== "{") return b;
+        _bing.exp = 0;
+    }
+    return "";
 }
 
 function _findVoice(id) {
