@@ -231,6 +231,20 @@
             "version": "1.2.2",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20.ico"
+        },
+        {
+            "id": "xem20acc",
+            "name": "Xem20 Tài Khoản",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20acc_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20acc.ico"
+        },
+        {
+            "id": "tts_edge",
+            "name": "TTS Edge Neural (Lồng tiếng Việt)",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge.ico"
         }
     ]
 }
