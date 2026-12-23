@@ -241,8 +241,8 @@
         },
         {
             "id": "tts_edge",
-            "name": "TTS Edge Neural (Lồng tiếng Việt)",
-            "version": "1.1.0",
+            "name": "TTS Lồng Tiếng Việt",
+            "version": "1.2.0",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge.ico"
         }
