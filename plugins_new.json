@@ -245,6 +245,13 @@
             "version": "1.2.0",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge.ico"
+        },
+        {
+            "id": "tts_vieneu",
+            "name": "TTS VieNeu Offline",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_vieneu_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_vieneu.ico"
         }
     ]
 }
