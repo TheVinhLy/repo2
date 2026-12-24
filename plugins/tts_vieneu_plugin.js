@@ -77,9 +77,9 @@ var NANO_FILES = [
 
 function getManifest() {
     return JSON.stringify({
-        id: "tts_vieneu",
+        id: "tts_vieneu_onnx",
         name: "TTS VieNeu Offline",
-        version: "1.0.0",
+        version: "1.1.0",
         baseUrl: "https://huggingface.co/pnnbao-ump",
         iconUrl: RAW + "tts_vieneu.ico",
         isEnabled: true,
