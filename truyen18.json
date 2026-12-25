@@ -4,70 +4,90 @@
         {
             "id": "offline_xmanga",
             "name": "Truyện 18+ Tải Về",
-            "version": "1.0",
+            "version": "1.0.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_xmanga_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_xmanga.ico"
         },
         {
             "id": "fapmanga",
             "name": "Fapmanga",
-            "version": "2.2",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fapmanga_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fapmanga.ico"
         },
         {
             "id": "hentaivnx",
             "name": "Hentaivnx",
-            "version": "2.3",
+            "version": "2.3.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaivnx_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaivnx.ico"
         },
         {
             "id": "mehentai",
             "name": "Mehentai",
-            "version": "2.2",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mehentai_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mehentai.ico"
         },
         {
             "id": "sayhentai",
             "name": "SayHentai",
-            "version": "2.2",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sayhentai_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sayhentai.ico"
         },
         {
             "id": "saymanhwa",
             "name": "Saymanhwa",
-            "version": "2.2",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/saymanhwa_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/saymanhwa.ico"
         },
         {
             "id": "truyenvi",
             "name": "truyenvi",
-            "version": "2.2",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenvi_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenvi.ico"
         },
         {
             "id": "lmvn",
             "name": "LMVN Truyện",
-            "version": "1.0.1",
+            "version": "1.0.1.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/lmvn_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/lmvn.ico"
         },
         {
             "id": "doctruyen14",
             "name": "DocTruyen14",
-            "version": "1.0.2",
+            "version": "1.0.2.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/doctruyen14_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/doctruyen14.ico"
         },
         {
             "id": "truyenc",
             "name": "TruyenC",
-            "version": "1.0.1",
+            "version": "1.0.1.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenc_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenc.ico"
         }

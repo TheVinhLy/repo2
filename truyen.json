@@ -5,6 +5,8 @@
             "id": "offline_manga",
             "name": "Truyện Tranh Tải Về",
             "version": "1.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_manga_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_manga.ico"
         },
@@ -12,6 +14,8 @@
             "id": "offline_novel",
             "name": "Truyện Chữ Tải Về",
             "version": "2.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_novel_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_novel.ico"
         },
@@ -19,6 +23,8 @@
             "id": "comicz",
             "name": "ComicZ",
             "version": "1.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/comicz_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/comicz.ico"
         },
@@ -26,6 +32,8 @@
             "id": "sottruyen",
             "name": "SotTruyen",
             "version": "1.3",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sottruyen_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sottruyen.ico"
         },
@@ -33,6 +41,8 @@
             "id": "thegioitruyen",
             "name": "Thế Giới Truyện",
             "version": "1.0.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/thegioitruyen_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/thegioitruyen.ico"
         },
@@ -40,6 +50,8 @@
             "id": "comic24h",
             "name": "Comic24h",
             "version": "1.0.1",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/comic24h_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/comic24h.ico"
         },
@@ -47,6 +59,8 @@
             "id": "baotangtruyen",
             "name": "BaoTangTruyen",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/baotangtruyen_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/baotangtruyen.ico"
         },
@@ -54,6 +68,8 @@
             "id": "fastscans",
             "name": "Fastscans",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fastscans_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fastscans.ico"
         },
@@ -61,6 +77,8 @@
             "id": "nettruyen",
             "name": "Nettruyen",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nettruyen_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nettruyen.ico"
         },
@@ -68,6 +86,8 @@
             "id": "mangadex",
             "name": "MangaDex",
             "version": "2.5.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mangadex_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mangadex.ico"
         },
@@ -75,6 +95,8 @@
             "id": "truyentuoitho",
             "name": "Truyện Tuổi Thơ",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyentuoitho_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyentuoitho.ico"
         },
@@ -82,6 +104,8 @@
             "id": "truyenqq",
             "name": "TruyệnQQ",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenqq_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenqq.ico"
         },
@@ -89,6 +113,8 @@
             "id": "truyenggvn",
             "name": "Truyenggvn",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenggvn_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenggvn.ico"
         },
@@ -96,6 +122,8 @@
             "id": "zettruyen",
             "name": "ZetTruyen",
             "version": "2.2",
+            "type": "MANGA",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/zettruyen_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/zettruyen.ico"
         },
@@ -103,6 +131,8 @@
             "id": "truyenlocal",
             "name": "THƯ VIỆN EPUB 1",
             "version": "2.0",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenlocal_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenlocal.ico"
         },
@@ -110,6 +140,8 @@
             "id": "truyenlocal2",
             "name": "THƯ VIỆN EPUB 2",
             "version": "2.0",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenlocal2_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenlocal2.ico"
         },
@@ -117,6 +149,8 @@
             "id": "apptruyenchu",
             "name": "App Truyện Chữ",
             "version": "11.0.6",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apptruyenchu_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apptruyenchu.ico"
         },
@@ -124,6 +158,8 @@
             "id": "truyendich",
             "name": "TruyenDich.AI",
             "version": "1.3.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyendich_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyendich.ico"
         },
@@ -131,6 +167,8 @@
             "id": "vivutruyen",
             "name": "Vivu Truyện",
             "version": "8.0.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vivutruyen_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vivutruyen.ico"
         },
@@ -138,6 +176,8 @@
             "id": "webnovel",
             "name": "WebNovel.vn",
             "version": "1.4.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/webnovel_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/webnovel.ico"
         },
@@ -145,6 +185,8 @@
             "id": "storya",
             "name": "Storya",
             "version": "6.0.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/storya_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/storya.ico"
         },
@@ -152,6 +194,8 @@
             "id": "metruyenhot",
             "name": "MeTruyenHot",
             "version": "3.0.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/metruyenhot_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/metruyenhot.ico"
         },
@@ -159,6 +203,8 @@
             "id": "truyenfull",
             "name": "TruyenFull",
             "version": "1.2.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenfull_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenfull.ico"
         },
@@ -166,6 +212,8 @@
             "id": "truyenfullmoi",
             "name": "Truyện Full Mới",
             "version": "1.0.2",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenfullmoi_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenfullmoi.ico"
         },
@@ -173,6 +221,8 @@
             "id": "truyen4u",
             "name": "Truyen4U",
             "version": "1.0.1",
+            "type": "NOVEL",
+            "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyen4u_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyen4u.ico"
         }
