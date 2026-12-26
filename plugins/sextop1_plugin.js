@@ -6,13 +6,13 @@ function getManifest() {
     return JSON.stringify({
         "id": "sextop1",
         "name": "Sextop1",
-        "version": "1.1.8",
+        "version": "1.2.5",
         "baseUrl": "https://vnsextop1.com",
-        "iconUrl": "https://raw.githubusercontent.com/youngbi/repo/main/plugins/sextop1.webp",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sextop1.ico",
         "isEnabled": true,
         "isAdult": true,
         "type": "VIDEO",
-        "playerType": "embed",
+        "playerType": "exoplayer",
         "layoutType": "HORIZONTAL"
     });
 }
@@ -158,7 +158,7 @@ function parseListResponse(html) {
 
             if (!moviesMap[slug]) {
                 moviesMap[slug] = {
-                    id: slug,
+                    id: getUrlDetail(slug),
                     title: rawTitle || "Phim không tiêu đề",
                     posterUrl: thumb,
                     backdropUrl: thumb,
@@ -311,22 +311,64 @@ function parseMovieDetail(html) {
 
 function parseDetailResponse(html, fallbackUrl) {
     try {
-        var sourceMatch = html.match(/class="[^"]*(?:set-player-source|player__cdn)[^"]*"[^>]*data-source="([^"]+)"/)
-            || html.match(/data-source="([^"]+)"[^>]*class="[^"]*(?:set-player-source|player__cdn)[^"]*"/);
-        var streamUrl = sourceMatch ? sourceMatch[1] : (fallbackUrl || "");
+        var sourceRegex = /class="[^"]*(?:set-player-source|player__cdn)[^"]*"[^>]*data-source="([^\"]+)"/g;
+        var sourceMatch;
+        var sources = [];
+        while ((sourceMatch = sourceRegex.exec(html)) !== null) sources.push(sourceMatch[1].replace(/&amp;/g, "&"));
 
+        var candidates = [];
+        if (fallbackUrl) candidates.push(fallbackUrl.replace(/&amp;/g, "&"));
+        for (var i = 0; i < sources.length; i++) candidates.push(sources[i]);
+        var id = "";
+        for (var j = 0; j < candidates.length; j++) {
+            var idMatch = candidates[j].match(/\/videos\/([a-zA-Z0-9]+)\/play(?:[?#]|$)/i);
+            if (idMatch) { id = idMatch[1]; break; }
+        }
+        if (!id) {
+            console.log("[sextop1 v1.2.2] NO VIDEO ID sources=" + sources.length + " page=" + (fallbackUrl || ""));
+            return JSON.stringify({ url: "", isEmbed: false, headers: {}, subtitles: [] });
+        }
+
+        // /config trả URL HLS ký tên; tự ghép /master.m3u8 sẽ thiếu token ở segment.
+        var configUrl = "https://wogplayer.top/videos/" + id + "/config?d=vnsextop1.com";
+        var response = httpRequest(configUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Referer": "https://wogplayer.top/videos/" + id + "/play",
+                "Origin": "https://wogplayer.top"
+            }
+        });
+        var data = JSON.parse(response && response.body || "null");
+        var streamUrl = "";
+        if (data && data.sources) {
+            for (var k = 0; k < data.sources.length; k++) {
+                if (data.sources[k].file && /\.m3u8(?:[?#]|$)/i.test(data.sources[k].file)) {
+                    streamUrl = data.sources[k].file;
+                    break;
+                }
+            }
+        }
+        if (!/^https:\/\/wogplayer\.top\/videos\//i.test(streamUrl)) {
+            console.log("[sextop1 v1.2.2] NO SIGNED HLS id=" + id + " status=" + (response && response.status));
+            return JSON.stringify({ url: "", isEmbed: false, headers: {}, subtitles: [] });
+        }
+
+        console.log("[sextop1 v1.2.2] id=" + id + " sources=" + sources.length + " signedUrl=" + streamUrl);
         return JSON.stringify({
-            url: streamUrl.replace(/&amp;/g, "&"),
+            url: streamUrl,
+            isEmbed: false,
+            mimeType: "application/x-mpegURL",
             headers: {
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Referer": "https://vnsextop1.com/",
-                "Allowed-Domains": "streamforester.name, e.streamforester.name",
-                "Custom-Js": "var attempt=0; var clbInt=setInterval(function(){var b=document.querySelector('.jw-display-icon-display, .jw-display-icon-container, img[src*=\\\"play\\\"], .play-btn, .vjs-big-play-button, #play-btn');if(b){try{b.click();b.style.display='none';clearInterval(clbInt);}catch(e){}}if(attempt++>20)clearInterval(clbInt);},500);"
+                "Referer": "https://wogplayer.top/",
+                "Origin": "https://wogplayer.top"
             },
             subtitles: []
         });
     } catch (e) {
-        return JSON.stringify({ url: fallbackUrl || "", headers: {}, subtitles: [] });
+        console.log("[sextop1 v1.2.2] parseDetail ERROR=" + (e.message || e));
+        return JSON.stringify({ url: "", isEmbed: false, headers: {}, subtitles: [] });
     }
 }
 
@@ -354,6 +396,12 @@ function unpack(code) {
 
 function parseEmbedResponse(html, fallbackUrl) {
     var finalUrl = "";
+    var mimeType = "application/x-mpegURL";
+
+    // Player trả sources trong window.videoData; file thường là path tương đối.
+    var sourceMatch = html.match(/["'](?:file|src)["']\s*:\s*["']([^"']+\.(?:m3u8|mp4)(?:\?[^"']*)?)["']/i)
+        || html.match(/["'](?:file|src)["']\s*:\s*["']([^"']+)["']/i);
+    if (sourceMatch) finalUrl = sourceMatch[1];
 
     // First try to find eval code
     var evalMatch = html.match(/eval\(function\(p,a,c,k,e,d\).*?split\('\|'\)\)\)/);
@@ -373,11 +421,17 @@ function parseEmbedResponse(html, fallbackUrl) {
         }
     }
 
-    // Fix escaped slashes
+    // Fix escaped slashes and resolve relative CDN paths against the player URL.
     finalUrl = finalUrl.replace(/\\\//g, "/");
+    if (finalUrl.indexOf("/") === 0 && fallbackUrl) {
+        var originMatch = fallbackUrl.match(/^(https?:\/\/[^/]+)/i);
+        if (originMatch) finalUrl = originMatch[1] + finalUrl;
+    }
 
+    console.log("[sextop1 v1.2.1] parseEmbed finalUrl=" + finalUrl);
     return JSON.stringify({
         url: finalUrl.replace(/&amp;/g, "&"),
+        mimeType: /\.mp4(?:\?|$)/i.test(finalUrl) ? "video/mp4" : mimeType,
         headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             "Referer": fallbackUrl || "https://vnsextop1.com/"

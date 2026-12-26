@@ -1,21 +1,62 @@
+
 // =============================================================================
 // CONFIGURATION & METADATA
 // =============================================================================
+var iddomain = "vlxx";
+var BASEURL = "https://vlxx.net";
+var NEWDOMAIN = true;
+var popup_html = "";
 
 function getManifest() {
     return JSON.stringify({
         "id": "vlxx",
         "name": "VLXX",
-        "version": "1.0.5",
-        "baseUrl": "https://vlxx.moi",
-        "iconUrl": "https://raw.githubusercontent.com/youngbi/repo/main/plugins/vlxx.ico",
+        "version": "1.0.9",
+        "baseUrl": "https://vlxx.net",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vlxx.ico",
         "isEnabled": true,
         "isAdult": true,
-        "type": "MOVIE",
+        "type": "VIDEO",
         "playerType": "exoplayer",
         "layoutType": "HORIZONTAL"
     });
 }
+
+if (NEWDOMAIN) {
+    if (typeof httpRequest === "function") {
+        var res = httpRequest(
+            "https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323",
+            { method: "POST" }
+        );
+        if (res && res.isSuccessful) {
+            try {
+                var resobj = JSON.parse(res.body);
+                // Đọc key "vlxx" hoặc "vlxxhd" (tùy cách đặt trong domain.json)
+                var _d = (resobj && resobj[iddomain]) || (resobj && resobj[iddomain + "hd"]);
+                if (_d && _d.new) {
+                    BASEURL = _d.new;
+                }
+            } catch (e) {
+                // bỏ qua nếu response không phải JSON hợp lệ
+            }
+        }
+    }
+    // WebView không có httpRequest (QuickJS) → thử fetch domain.json qua mạng
+    else if (typeof fetch === "function") {
+        try {
+            fetch("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323",
+                  { method: "POST" })
+                .then(function(r){ return r.json(); })
+                .then(function(resobj){
+                    var _d = (resobj && resobj[iddomain]) || (resobj && resobj[iddomain + "hd"]);
+                    if (_d && _d.new) { BASEURL = _d.new; BASELINK = _d.new; }
+                }).catch(function(){});
+        } catch (e) {}
+    }
+}
+var BASELINK = BASEURL;
+console.log("BASEURL " + BASEURL);
+
 
 function getHomeSections() {
     return JSON.stringify([
@@ -54,7 +95,7 @@ function getFilterConfig() {
 function getUrlList(slug, filtersJson) {
     var filters = JSON.parse(filtersJson || "{}");
     var page = filters.page || 1;
-    var baseUrl = "https://vlxx.moi";
+    var baseUrl = BASEURL;
 
     if (slug === '' || slug === 'home') {
         if (page > 1) {
@@ -73,9 +114,9 @@ function getUrlSearch(keyword, filtersJson) {
     var filters = JSON.parse(filtersJson || "{}");
     var page = filters.page || 1;
     var safeKeyword = encodeURIComponent(keyword.replace(/\s+/g, '-'));
-    var url = "https://vlxx.moi/search/" + safeKeyword + "/";
+    var url = BASEURL + "/search/" + safeKeyword + "/";
     if (page > 1) {
-        url = "https://vlxx.moi/search/" + safeKeyword + "/" + page + "/";
+        url = BASEURL + "/search/" + safeKeyword + "/" + page + "/";
     }
     return url;
 }
@@ -87,7 +128,7 @@ function getUrlDetail(slug) {
     if (!slug) return "";
     if (slug.indexOf("http") === 0) return slug;
     if (slug.charAt(0) !== '/') slug = '/' + slug;
-    return "https://vlxx.moi" + slug;
+    return BASEURL + slug;
 }
 
 function getUrlCategories() { return ""; }
@@ -265,6 +306,65 @@ function parseMovieDetail(html) {
 // STREAM RESOLUTION (3-step: detail page → AJAX POST → embed page)
 // =============================================================================
 
+// Fetch chịu được cả 2 kiểu httpRequest: gomhet (object {method,headers,body}) → {body},
+// và vaxplayer legacy (4 tham số) → string.
+function _vxFetch(url, method, headers, body) {
+    method = method || "GET";
+    var r;
+    try { r = httpRequest(url, { method: method, headers: headers || {}, body: body }); } catch (e) { r = null; }
+    if (typeof r === "string") return r;
+    if (r && typeof r === "object") {
+        if (typeof r.body === "string") return r.body;
+        if (r.data != null) return String(r.data);
+    }
+    try {
+        var r2 = httpRequest(url, method, headers || {}, body || "");
+        if (typeof r2 === "string") return r2;
+        if (r2 && typeof r2.body === "string") return r2.body;
+    } catch (e) {}
+    return "";
+}
+
+// VIDEO flow: nhấn là xem ngay → tự resolve detail → POST ajax.php → iframe play.vlstream.
+// Tự POST để KHÔNG phụ thuộc proxyFetchPost/vax.local (vaxplayer không có) → chạy cả 2 máy.
+function getStreamLink(episodeId, datasend) {
+    try {
+        var pageUrl = getUrlDetail(String(episodeId || "").split("#")[0]);
+        if (!pageUrl) return "";
+        var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+        var html = _vxFetch(pageUrl, "GET", { "User-Agent": UA, "Referer": BASEURL + "/", "Accept": "text/html,application/xhtml+xml,*/*" });
+        var dataId = (String(html).match(/data-id=["'](\d+)["']/i) || [])[1] || "";
+        if (!dataId) { var um = pageUrl.match(/\/(\d+)\/?$/); if (um) dataId = um[1]; }
+        if (!dataId) return "";
+        var deviceType = (String(html).match(/deviceType\s*=\s*['"](\w+)['"]/i) || [])[1] || "mobile";
+        var vlxxServer = (deviceType === "desktop") ? "1" : "2";
+        var serverId = "1";
+        var sm = (String(datasend || "") + " " + String(episodeId || "")).match(/#s(\d+)/);
+        if (sm) serverId = sm[1];
+        var postBody = "vlxx_server=" + vlxxServer + "&id=" + dataId + "&server=" + serverId;
+        var ajax = _vxFetch(BASEURL + "/ajax.php", "POST", {
+            "User-Agent": UA, "Referer": pageUrl, "Origin": BASEURL,
+            "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+            "X-Requested-With": "XMLHttpRequest"
+        }, postBody);
+        var iframe = "";
+        try { var j = JSON.parse(ajax); if (j && j.player) { var m = j.player.match(/src=["']([^"']+)["']/i); if (m) iframe = m[1]; } } catch (e) {}
+        if (!iframe) { var c = String(ajax).replace(/\\\//g, "/"); var m2 = c.match(/src=(?:\\\\)?["'](https?:\/\/[^"'\\]+)/i); if (m2) iframe = m2[1]; }
+        if (iframe) {
+            try { console.log("[vlxx] getStreamLink embed=" + iframe); } catch (e) {}
+            return JSON.stringify({ url: iframe, isEmbed: true, headers: { "Referer": BASEURL, "Custom-Js": "window.__VAX_VLXX_EMBED__=1;" }, subtitles: [] });
+        }
+        // POST không chạy được → trả AJAX-POST embed để app tự POST (gomhet).
+        return JSON.stringify({
+            url: BASEURL + "/ajax.php",
+            isEmbed: true,
+            postBody: postBody,
+            datasend: "vlxx-server-" + serverId,
+            headers: { "Referer": pageUrl, "Origin": BASEURL, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" }
+        });
+    } catch (e) { return ""; }
+}
+
 // parseDetailResponse: Nhận HTML tĩnh từ detail page
 // Trích data-id + server number → trả AJAX POST config cho App
 function parseDetailResponse(html, fetchedUrl) {
@@ -295,14 +395,18 @@ function parseDetailResponse(html, fetchedUrl) {
         var deviceType = deviceMatch ? deviceMatch[1] : "mobile";
         var vlxxServer = (deviceType === "desktop") ? "1" : "2";
 
-        // Trả config để App POST tới /ajax.php
+        // plugin-loader chỉ chạy POST flow khi có cả postBody và datasend.
+        // Request được gửi qua proxyFetchPost (ưu tiên vax.local/px), không GET ajax.php.
         return JSON.stringify({
-            url: "https://vlxx.moi/ajax.php",
+            url: BASEURL + "/ajax.php",
             isEmbed: true,
             postBody: "vlxx_server=" + vlxxServer + "&id=" + videoId + "&server=" + serverId,
+            datasend: "vlxx-server-" + serverId,
             headers: {
-                "Referer": "https://vlxx.moi/",
-                "Stream-Regex": "https?:\\/\\/[^\"'\\s]+\\.(?:vl|m3u8|mp4)[^\"'\\s]*"
+                "Referer": fetchedUrl ? fetchedUrl.split('#')[0] : BASEURL + "/",
+                "Origin": BASEURL,
+                "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                "X-Requested-With": "XMLHttpRequest"
             }
         });
     } catch (error) {
@@ -326,11 +430,18 @@ function parseEmbedResponse(html, url) {
                     // playerHtml giờ là clean HTML: <iframe src="https://play.vlstream.net/embed/hash/s1" ...>
                     var srcMatch = playerHtml.match(/src=["']([^"']+)["']/i);
                     if (srcMatch) {
+                        // ⭐ Mở thẳng trang embed play.vlstream.net bằng WebView (giống web).
+                        // Segment .vl là PNG-polyglot (PNG header 71B + TS) → nếu đưa vào
+                        // player nội bộ (HLS.js/MSE) sẽ nặng và treo app. WebView + JWPlayer
+                        // của họ xử lý mượt như trên web.
+                        // Custom-Js marker (khác rỗng) → plugin-loader DỪNG, không fetch
+                        // tiếp trang embed để bóc .vl.
                         return JSON.stringify({
                             url: srcMatch[1],
                             isEmbed: true,
                             headers: {
-                                "Referer": "https://vlxx.moi/"
+                                "Referer": BASEURL,
+                                "Custom-Js": "window.__VAX_VLXX_EMBED__=1;"
                             }
                         });
                     }
@@ -346,7 +457,8 @@ function parseEmbedResponse(html, url) {
                         url: iframeMatch[1],
                         isEmbed: true,
                         headers: {
-                            "Referer": "https://vlxx.moi/"
+                            "Referer": BASEURL,
+                            "Custom-Js": "window.__VAX_VLXX_EMBED__=1;"
                         }
                     });
                 }

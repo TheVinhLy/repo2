@@ -6,10 +6,10 @@ function getManifest() {
     return JSON.stringify({
         "id": "missav",
         "name": "MissAV",
-        "version": "1.1.3",
+        "version": "1.1.7",
         "baseUrl": "https://missav.media",
-        "referrer": "https://missav123.com/",
-        "iconUrl": "https://raw.githubusercontent.com/youngbi/repo/main/plugins/missav.ico",
+        "referrer": "https://missav.media/",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/missav.ico",
         "isEnabled": true,
         "isAdult": true,
         "type": "MOVIE",
@@ -189,6 +189,69 @@ var PluginUtils = {
             results.push(match[1]);
         }
         return results;
+    },
+    /**
+     * Giải mã eval-packer kiểu Dean Edwards:
+     *   eval(function(p,a,c,k,e,d){...}('P',A,C,'K'.split('|'),0,{}))
+     * Trả về chuỗi P đã thay token -> từ khóa (hoặc "" nếu không khớp).
+     */
+    unescapePacker: function (html) {
+        if (!html) return "";
+        var re = /eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('([\s\S]*?)',(\d+),(\d+),'([\s\S]*?)'\.split\('\|'\)/;
+        var m = html.match(re);
+        if (!m) return "";
+        var p = m[1];
+        var base = parseInt(m[2], 10);
+        var count = parseInt(m[3], 10);
+        var words = m[4].split('|');
+        var dict = {};
+        for (var i = 0; i < count; i++) {
+            var tok = i.toString(base);
+            dict[tok] = (words[i] !== undefined && words[i] !== "") ? words[i] : tok;
+        }
+        return p.replace(/\b[0-9a-z]+\b/gi, function (t) {
+            return dict[t] !== undefined ? dict[t] : t;
+        });
+    },
+    /**
+     * Trích URL stream HLS thật từ HTML trang xem phim.
+     * Ưu tiên giải mã eval-packer; fallback quét trực tiếp mrstcdn/store.
+     * Trả về {url, host} hoặc {url:"", host:""}.
+     */
+    extractStream: function (html) {
+        var out = { url: "", host: "" };
+
+        // 1. Giải mã packer rồi tìm source/playlist m3u8
+        var decoded = this.unescapePacker(html);
+        var scanSource = function (txt) {
+            if (!txt) return "";
+            var m = txt.match(/source\s*=\s*['"](https?:\/\/[^'"]+\.m3u8[^'"]*)['"]/i);
+            if (m) return m[1];
+            m = txt.match(/(https?:\/\/[a-z0-9.-]*surrit[a-z0-9.-]*\/[0-9a-f-]{36}\/playlist\.m3u8)/i);
+            if (m) return m[1];
+            m = txt.match(/(https?:\/\/[a-z0-9.-]*mrstcdn\.store\/[0-9a-f-]{36}\/playlist\.m3u8)/i);
+            return m ? m[1] : "";
+        };
+        var url = scanSource(decoded);
+        if (!url) url = scanSource(html);
+
+        // 2. Fallback: ghép host + UUID nếu chưa có URL đầy đủ
+        if (!url) {
+            var host = "";
+            var hm = html.match(/([a-z0-9-]*surrit[a-z0-9.-]*\.store)/i) || (decoded && decoded.match(/([a-z0-9-]*surrit[a-z0-9.-]*\.store)/i));
+            if (hm) host = hm[1];
+            var uuid = "";
+            var um = html.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);
+            if (um) uuid = um[0];
+            if (host && uuid) url = "https://" + host + "/" + uuid + "/playlist.m3u8";
+        }
+
+        if (url) {
+            out.url = url;
+            var hm2 = url.match(/^https?:\/\/([^\/]+)/i);
+            out.host = hm2 ? hm2[1] : "";
+        }
+        return out;
     },
     /**
      * Tối ưu hóa việc lấy Preview URL bằng 3 bước Strategy tương tự như lấy link phim
@@ -671,86 +734,11 @@ function parseMovieDetail(html, pageUrl) {
         }
 
         // 4. Stream URL Logic
+        // Nguồn đổi: host thật là c-surrit.mrstcdn.store và URL stream bị giấu
+        // trong eval-packer (source='...playlist.m3u8'). Dùng helper chung.
         var streamUrl = "";
-        var uuid = "";
-
-        // Strategy 1: Extract from eval() obfuscated code (new pattern)
-        // The source URL is now hidden inside eval(function(p,a,c,k,e,d){...})
-        // Look for the split('|') array which contains UUID parts and domain
-        var evalMatch = html.match(/eval\(function\(p,a,c,k,e,d\)[\s\S]*?'([^']+)'\.split\('\|'\)/i);
-        if (evalMatch) {
-            var parts = evalMatch[1].split('|');
-            // Look for 'surrit' or 'sixyik' in parts to confirm it's the video source eval
-            var hasSurrit = false;
-            for (var ei = 0; ei < parts.length; ei++) {
-                if (parts[ei] === 'surrit' || parts[ei] === 'sixyik') {
-                    hasSurrit = true;
-                    break;
-                }
-            }
-            if (hasSurrit) {
-                // Find UUID parts (5 hex segments) in the array
-                var uuidParts = [];
-                for (var ei = 0; ei < parts.length; ei++) {
-                    if (parts[ei].match(/^[0-9a-f]{8,12}$/)) {
-                        uuidParts.push(parts[ei]);
-                    }
-                }
-                // Try to reconstruct UUID from parts array
-                // Pattern: fa80d6f9|e876|491d|877c|f56188cab276
-                if (uuidParts.length >= 5) {
-                    uuid = uuidParts[0] + '-' + uuidParts[1] + '-' + uuidParts[2] + '-' + uuidParts[3] + '-' + uuidParts[4];
-                }
-            }
-        }
-
-        // Strategy 2: Check for direct Surrit/Sixyik/Nineyu/Fourhoi patterns
-        if (!uuid) {
-            var surritMatch = html.match(/surrit\.com\/([0-9a-f-]{36})/i) ||
-                html.match(/sixyik\.com\/([0-9a-f-]{36})/i) ||
-                html.match(/nineyu\.com\/([0-9a-f-]{36})/i) ||
-                html.match(/fourhoi\.com\/([0-9a-f-]{36})/i);
-            if (surritMatch) {
-                uuid = surritMatch[1];
-            }
-        }
-
-        // Strategy 3: Check for blob/data-source patterns
-        if (!uuid && !streamUrl) {
-            var blobMatch = html.match(/src=["']blob:[^"']+\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})["']/i);
-            var sourceMatch = html.match(/data-source=["']([^"']+)["']/i);
-            if (blobMatch) {
-                uuid = blobMatch[1];
-            } else if (sourceMatch && sourceMatch[1].indexOf('m3u8') !== -1) {
-                streamUrl = sourceMatch[1];
-            }
-        }
-
-        // Strategy 4: Deep Scan for UUID (fallback)
-        if (!uuid && !streamUrl) {
-            var uuidRegex = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-            var matches = html.match(uuidRegex) || [];
-            var blacklist = ["snaptrckr", "user_uuid", "popunder", "banner", "monitoring", "crypto", "randomUUID", "generateUUID"];
-
-            for (var i = 0; i < matches.length; i++) {
-                var u = matches[i];
-                var isBad = false;
-                var idx = html.indexOf(u);
-                if (idx !== -1) {
-                    var context = html.substring(Math.max(0, idx - 80), Math.min(html.length, idx + 80));
-                    for (var j = 0; j < blacklist.length; j++) {
-                        if (context.indexOf(blacklist[j]) !== -1) {
-                            isBad = true; break;
-                        }
-                    }
-                }
-                if (!isBad) { uuid = u; break; }
-            }
-        }
-
-        if (uuid) {
-            streamUrl = "https://surrit.com/" + uuid + "/playlist.m3u8";
-        }
+        var _stream = PluginUtils.extractStream(html);
+        streamUrl = _stream.url;
 
         var servers = [];
         if (streamUrl) {
@@ -801,66 +789,20 @@ function parseMovieDetail(html, pageUrl) {
 }
 
 function parseDetailResponse(html) {
-    // Extract UUID directly from HTML (independent from parseMovieDetail)
-    var uuid = "";
-    var streamUrl = "";
+    // Nguồn đổi: host c-surrit.mrstcdn.store + URL stream giấu trong eval-packer.
+    // Dùng helper chung để giải mã (giống parseMovieDetail).
+    var _stream = PluginUtils.extractStream(html);
+    var streamUrl = _stream.url;
 
-    // Strategy 1: Decode eval() obfuscated code
-    var evalMatch = html.match(/eval\(function\(p,a,c,k,e,d\)[\s\S]*?'([^']+)'\.split\('\|'\)/i);
-    if (evalMatch) {
-        var parts = evalMatch[1].split('|');
-        var hasSurrit = false;
-        for (var i = 0; i < parts.length; i++) {
-            if (parts[i] === 'surrit' || parts[i] === 'sixyik') { hasSurrit = true; break; }
-        }
-        if (hasSurrit) {
-            var uuidParts = [];
-            for (var i = 0; i < parts.length; i++) {
-                if (parts[i].match(/^[0-9a-f]{8,12}$/)) uuidParts.push(parts[i]);
-            }
-            if (uuidParts.length >= 5) {
-                uuid = uuidParts[0] + '-' + uuidParts[1] + '-' + uuidParts[2] + '-' + uuidParts[3] + '-' + uuidParts[4];
-            }
-        }
-    }
-
-    // Strategy 2: Direct domain scan
-    if (!uuid) {
-        var m = html.match(/surrit\.com\/([0-9a-f-]{36})/i) ||
-            html.match(/sixyik\.com\/([0-9a-f-]{36})/i) ||
-            html.match(/nineyu\.com\/([0-9a-f-]{36})/i) ||
-            html.match(/fourhoi\.com\/([0-9a-f-]{36})/i);
-        if (m) uuid = m[1];
-    }
-
-    // Strategy 3: Deep UUID scan (fallback)
-    if (!uuid) {
-        var matches = html.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi) || [];
-        var blacklist = ["snaptrckr", "user_uuid", "popunder", "banner", "monitoring", "crypto", "randomUUID", "generateUUID"];
-        for (var i = 0; i < matches.length; i++) {
-            var u = matches[i];
-            var isBad = false;
-            var idx = html.indexOf(u);
-            if (idx !== -1) {
-                var ctx = html.substring(Math.max(0, idx - 80), Math.min(html.length, idx + 80));
-                for (var j = 0; j < blacklist.length; j++) {
-                    if (ctx.indexOf(blacklist[j]) !== -1) { isBad = true; break; }
-                }
-            }
-            if (!isBad) { uuid = u; break; }
-        }
-    }
-
-    if (uuid) {
-        streamUrl = "https://surrit.com/" + uuid + "/playlist.m3u8";
-    }
-
+    console.log("[missav v1.1.6] stream=" + (streamUrl || "NONE"));
     return JSON.stringify({
         url: streamUrl,
+        isEmbed: false,
+        mimeType: streamUrl ? "application/x-mpegURL" : "",
         headers: {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            "Referer": "https://missav123.com/",
-            "Origin": "https://missav123.com"
+            "Referer": "https://missav.media/",
+            "Origin": "https://missav.media"
         },
         subtitles: []
     });

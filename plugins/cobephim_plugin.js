@@ -1,21 +1,21 @@
 // =============================================================================
-// CôBe Phim (https://cobephim.wiki) - Plugin v1.0.0
+// CôBe Phim (https://cobephim.help) - Plugin v1.0.7
 // Web Next.js (render sẵn HTML). Link m3u8 nằm trong trang xem phim (/phim/<slug>/tap-<id>)
 // =============================================================================
 
-var BASE = "https://cobephim.wiki";
+var BASE = "https://cobephim.help";
 var UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
 
 function getManifest() {
     return JSON.stringify({
         "id": "cobephim",
         "name": "CôBe Phim",
-        "version": "1.0.6",
-        "description": "Xem phim lẻ, phim bộ tại cobephim.wiki",
+        "version": "1.0.7",
+        "description": "Xem phim lẻ, phim bộ tại cobephim.help",
         "author": "TheVinhLy",
-        "baseUrl": "https://cobephim.wiki",
+        "baseUrl": "https://cobephim.help",
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cobephim.ico",
-        "referrer": "https://cobephim.wiki/",
+        "referrer": "https://cobephim.help/",
         "isEnabled": true,
         "isAdult": false,
         "type": "MOVIE",
@@ -72,9 +72,8 @@ function getUrlSearch(keyword, filtersJson) {
     var filters = {};
     try { filters = JSON.parse(filtersJson || "{}"); } catch (e) {}
     var page = parseInt(filters.page || 1, 10) || 1;
-    var url = BASE + "/tim-kiem?q=" + encodeURIComponent(keyword || "");
-    if (page > 1) url += "&page=" + page;
-    return url;
+    // Trang /tim-kiem tải kết quả bằng JS -> gọi thẳng API tìm kiếm của player
+    return "https://egluy2hhb21vaw5ndw9pbmhl.darkbytes.xyz/api/v1/movies/search?keyword=" + encodeURIComponent(keyword || "") + "&page=" + page + "&limit=32";
 }
 
 // slug phim -> trang chi tiết ; link đầy đủ (episode.id) -> giữ nguyên
@@ -198,7 +197,31 @@ function parseListResponse(html, apiUrl) {
 }
 
 function parseSearchResponse(html, apiUrl) {
-    return parseListResponse(html, apiUrl);
+    var j = null;
+    try { j = JSON.parse(html || ""); } catch (e) { j = null; }
+    if (!j || !j.result) return parseListResponse(html, apiUrl);
+    var items = [];
+    for (var i = 0; i < j.result.length; i++) {
+        var m = j.result[i];
+        if (!m || !m.slug) continue;
+        var q = [];
+        if (m.quality) q.push(m.quality);
+        if (m.episode_current) q.push(m.episode_current);
+        items.push({
+            id: m.slug,
+            title: m.name || m.slug,
+            originName: m.origin_name || "",
+            posterUrl: fixImage(m.thumbnail || m.poster),
+            year: parseInt(m.publish_year, 10) || 0,
+            quality: q.join(" · "),
+            slug: m.slug
+        });
+    }
+    var meta = j.meta || {};
+    return JSON.stringify({
+        items: items,
+        pagination: { currentPage: meta.page || 1, totalPages: meta.totalPages || 1, totalItems: meta.total || items.length, itemsPerPage: 32 }
+    });
 }
 
 // =============================================================================
@@ -206,7 +229,7 @@ function parseSearchResponse(html, apiUrl) {
 // =============================================================================
 
 function collectLinks(html, kind, limit) {
-    var re = new RegExp('<a[^>]*href="(?:https://cobephim\\.wiki)?/' + kind + '/[^"]*"[^>]*>(.*?)</a>', "g");
+    var re = new RegExp('<a[^>]*href="(?:https://cobephim\\.[a-z]+)?/' + kind + '/[^"]*"[^>]*>(.*?)</a>', "g");
     var out = [], seen = {}, m;
     while ((m = re.exec(html)) !== null) {
         var n = stripTags(m[1]).replace(/^[,\s]+|[,\s]+$/g, "");
@@ -220,7 +243,7 @@ function collectLinks(html, kind, limit) {
 function parseEpisodeItems(html, slug) {
     var eps = [];
     var seen = {};
-    var re = /<a[^>]*href="((?:https:\/\/cobephim\.wiki)?\/phim\/[^"\/]+\/tap-[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g;
+    var re = /<a[^>]*href="((?:https:\/\/cobephim\.[a-z]+)?\/phim\/[^"\/]+\/tap-[^"#?]+)"[^>]*>([\s\S]*?)<\/a>/g;
     var m;
     while ((m = re.exec(html)) !== null) {
         var href = m[1];
@@ -295,6 +318,92 @@ function buildServers(list, tag) {
     return out;
 }
 
+// Player của cobephim: https://<EMBED>/embed/<episodeId>
+var EMBED = "https://egluy2hhb21vaw5ndw9pbmhl.darkbytes.xyz";
+var API = EMBED + "/api/v1";
+var XOR_KEY = "mySecretKey2024";
+
+function getPlayerData(html) {
+    var m = String(html || "").match(/window\.__PLAYER_DATA__\s*=\s*(\{[\s\S]*?\});\s*\n/);
+    if (!m) return null;
+    try { return JSON.parse(m[1]); } catch (e) { return null; }
+}
+
+// encrypted_url = hex(url XOR "mySecretKey2024")
+function decryptUrl(hex) {
+    var out = "";
+    hex = String(hex || "");
+    for (var i = 0; i + 1 < hex.length; i += 2) {
+        var b = parseInt(hex.substr(i, 2), 16);
+        out += String.fromCharCode(b ^ XOR_KEY.charCodeAt((i / 2) % XOR_KEY.length));
+    }
+    return out;
+}
+
+function fetchEmbedServers(watchUrl) {
+    try {
+        var res = httpRequest(watchUrl, { method: "GET", headers: { "User-Agent": UA, "Referer": BASE + "/" } });
+        var body = (res && res.body) || "";
+        var em = body.match(/darkbytes\.xyz\/embed\/(\d+)/);
+        console.log("watch status=" + (res && res.status) + " embedId=" + (em && em[1]));
+        if (!em) return [];
+        var r2 = httpRequest(EMBED + "/embed/" + em[1], { method: "GET", headers: { "User-Agent": UA, "Referer": BASE + "/" } });
+        var pd = getPlayerData(r2 && r2.body);
+        var list = (pd && pd.episodes) || [];
+        console.log("player episodes=" + list.length);
+        var groups = {}, order = [];
+        for (var i = 0; i < list.length; i++) {
+            var e = list[i];
+            var sv = e.server || "Server";
+            if (!groups[sv]) { groups[sv] = []; order.push(sv); }
+            var nm = String(e.name || (groups[sv].length + 1));
+            if (/^\d+$/.test(nm)) nm = "Tập " + nm;
+            if (e.season_number > 1) nm = "S" + e.season_number + " " + nm;
+            groups[sv].push({ name: nm, slug: "ep-" + e.id, id: EMBED + "/embed/" + e.id, _n: parseFloat(e.name) || 0, _s: e.season_number || 1 });
+        }
+        var servers = [];
+        for (var k = 0; k < order.length; k++) {
+            var eps = groups[order[k]];
+            eps.sort(function (a, b) { return (a._s - b._s) || (a._n - b._n); });
+            servers.push({ name: order[k], episodes: eps.map(function (x) { return { name: x.name, slug: x.slug, id: x.id }; }) });
+        }
+        return servers;
+    } catch (e) {
+        console.log("fetchEmbedServers error: " + e);
+        return [];
+    }
+}
+
+// Trang player darkbytes -> link phát
+function resolveEmbedPage(html, url) {
+    var headers = { "User-Agent": UA, "Referer": EMBED + "/" };
+    var pd = getPlayerData(html);
+    if (pd && pd.episode && pd.episode.playUrl) {
+        var ep = pd.episode;
+        var subs = (ep.subtitles || []).map(function (s) { return { lang: s.label || s.language || "Tiếng Việt", url: s.url }; });
+        var link = ep.playUrl;
+        if (/\.(m3u8|mp4)(\?|$)/i.test(link)) {
+            return JSON.stringify({ url: link, isEmbed: false, headers: headers, subtitles: subs });
+        }
+        return JSON.stringify({ url: link, isEmbed: true, headers: headers, subtitles: subs });
+    }
+    // Server nhúng ngoài (streamc...): var episode = {... "encrypted_url":"hex"}; var otherServer = {...}
+    var em = String(html || "").match(/var episode = (\{[\s\S]*?\});\s*\n/);
+    var om = String(html || "").match(/var otherServer = (\{[\s\S]*?\});\s*\n/);
+    var main = "", other = "";
+    try { if (em) main = decryptUrl(JSON.parse(em[1]).encrypted_url); } catch (e1) {}
+    try { if (om) other = decryptUrl(JSON.parse(om[1]).encrypted_url); } catch (e2) {}
+    console.log("embed main=" + main + " other=" + other);
+    if (/\.(m3u8|mp4)(\?|$)/i.test(main)) return JSON.stringify({ url: main, isEmbed: false, headers: { "User-Agent": UA }, subtitles: [] });
+    // streamc chặn khi không mở từ web gốc -> dùng server dự phòng m3u8 mà chính trang player chọn
+    if (/\.(m3u8|mp4)(\?|$)/i.test(other)) return JSON.stringify({ url: other, isEmbed: false, headers: { "User-Agent": UA }, subtitles: [] });
+    if (/^https?:\/\//.test(main)) {
+        var h = { "User-Agent": UA, "Referer": /streamc/i.test(main) ? "https://embed.streamc.xyz/" : EMBED + "/" };
+        return JSON.stringify({ url: main, isEmbed: true, headers: h, subtitles: [] });
+    }
+    return "";
+}
+
 function parseMovieDetail(html, apiUrl, datasend) {
     try {
         html = html || "";
@@ -335,9 +444,21 @@ function parseMovieDetail(html, apiUrl, datasend) {
         var actors = collectLinks(html, "dien-vien", 15);
         var directors = collectLinks(html, "dao-dien", 3);
 
-        // Danh sách tập: ưu tiên đọc ngay trên trang chi tiết, nếu không có thì lấy từ trang xem phim (tap-latest)
-        var episodes = [];
+        // Cách mới: trang xem phim nhúng player darkbytes, trang player có __PLAYER_DATA__ chứa toàn bộ tập của mọi server
         var watchUrl = BASE + "/phim/" + slug + "/tap-latest";
+        var embServers = fetchEmbedServers(watchUrl);
+        if (embServers.length) {
+            return JSON.stringify({
+                id: slug, title: title, originName: origin, posterUrl: poster, backdropUrl: poster,
+                description: desc, year: year, quality: quality,
+                category: categories.join(", "), country: countries.join(", "),
+                casts: actors.join(", "), director: directors.join(", "),
+                servers: embServers
+            });
+        }
+
+        // Dự phòng (cách cũ): đọc danh sách tập trên trang, rồi API KKPhim/NguonC
+        var episodes = [];
         var addEps = function (items) {
             for (var i = 0; i < items.length; i++) {
                 episodes.push({
@@ -443,6 +564,12 @@ function parseDetailResponse(html, apiUrl, datasend) {
         html = html || "";
         var link = "", type = "";
 
+        // Tập lấy từ player darkbytes (episode.id = <EMBED>/embed/<id>)
+        if ((apiUrl || "").indexOf(EMBED + "/embed/") === 0) {
+            var rs = resolveEmbedPage(html, apiUrl);
+            if (rs) return rs;
+        }
+
         // Episode id là link m3u8/mp4 trực tiếp (lấy từ API) -> phát luôn
         var direct = (apiUrl || "").split("|")[0];
         if (/^https?:\/\/.+\.(m3u8|mp4)(\?.*)?$/i.test(direct)) {
@@ -517,7 +644,7 @@ function parseEmbedResponse(html, sourceUrl) {
 // =============================================================================
 
 function parseMenuLinks(html, kind) {
-    var re = new RegExp('<a[^>]*href="(?:https://cobephim\\.wiki)?/' + kind + '/([^"/?#]+)"[^>]*>([\\s\\S]*?)</a>', "g");
+    var re = new RegExp('<a[^>]*href="(?:https://cobephim\\.[a-z]+)?/' + kind + '/([^"/?#]+)"[^>]*>([\\s\\S]*?)</a>', "g");
     var out = [], seen = {}, m;
     while ((m = re.exec(html || "")) !== null) {
         var n = stripTags(m[2]);

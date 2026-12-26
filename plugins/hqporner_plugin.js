@@ -58,11 +58,11 @@ function getManifest() {
     return JSON.stringify({
         "id": "hqporner",
         "name": "HQPorner",
-        "version": "1.0.17",
+        "version": "1.0.18",
         "description": "Video HD 18+ từ hqporner.com",
         "author": "TheVinhLy",
         "baseUrl": "https://hqporner.com",
-        "iconUrl": "https://hqporner.com/favicon.ico",
+        "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hqporner.ico",
         "referrer": "https://hqporner.com/",
         "isEnabled": true,
         "isAdult": true,

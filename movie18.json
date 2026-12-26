@@ -1,0 +1,572 @@
+{
+    "version": 1,
+    "plugins": [
+        {
+            "id": "123av",
+            "name": "123AV",
+            "version": "1.0.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/123av_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/missav.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "avdbapi",
+            "name": "AVDB JAV",
+            "version": "1.0.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/avdbapi_plugin.js",
+            "iconUrl": "https://avdbapi.com/favicon.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "topxx",
+            "name": "TopXX",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/topxx_plugin.js",
+            "iconUrl": "https://topxx.vip/favicon.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "njav",
+            "name": "NJAV",
+            "version": "1.0.6",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/njav_plugin.js",
+            "iconUrl": "https://www.njav.com/favicon.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "misskon",
+            "name": "MissKon",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/misskon_plugin.js",
+            "iconUrl": "https://misskon.com/favicon.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "porndos",
+            "name": "PornDos",
+            "version": "1.0.21",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porndos_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porndos.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "porntrex",
+            "name": "PornTrex",
+            "version": "1.0.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porntrex_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porntrex.ico",
+            "type": "MOVIE",
+            "isAdult": true
+        },
+        {
+            "id": "supjav",
+            "name": "Supjav",
+            "version": "1.1.6",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/supjav_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/supjav.ico"
+        },
+        {
+            "id": "offline_xxx",
+            "name": "Phim 18+ Tải Về",
+            "version": "1.2.1",
+            "type": "XXX",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_xxx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_xxx.ico"
+        },
+        {
+            "id": "tikporn",
+            "name": "Tik Porn",
+            "version": "1.0.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tikporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tikporn.ico"
+        },
+        {
+            "id": "live18",
+            "name": "Live 18+",
+            "version": "1.4",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/live18_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/live18.ico"
+        },
+        {
+            "id": "sexmup",
+            "name": "Sex Mup",
+            "version": "2.8",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sexmup_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sexmup.ico"
+        },
+        {
+            "id": "missav",
+            "name": "Missav",
+            "version": "1.1.7",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/missav_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/missav.ico"
+        },
+        {
+            "id": "vlxxai",
+            "name": "Vlxxai",
+            "version": "1.2.4",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vlxxai_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vlxxai.ico"
+        },
+        {
+            "id": "taiav",
+            "name": "Taiav",
+            "version": "1.0.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/taiav_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/taiav.ico"
+        },
+        {
+            "id": "koreaporn",
+            "name": "Koreaporn",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/koreaporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/koreaporn.ico"
+        },
+        {
+            "id": "hentaiz1",
+            "name": "Hentaiz1",
+            "version": "2.2",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaiz1_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaiz1.ico"
+        },
+        {
+            "id": "huangguovideo",
+            "name": "Huangguovideo",
+            "version": "1.1",
+            "type": "SHORTFILM",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/huangguovideo_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/huangguovideo.ico"
+        },
+        {
+            "id": "huangguoai",
+            "name": "Huangguoai",
+            "version": "1.4.3",
+            "type": "SHORTFILM",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/huangguoai_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/huangguoai.ico"
+        },
+        {
+            "id": "getav",
+            "name": "Getav",
+            "version": "1.0.4",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/getav_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/getav.ico"
+        },
+        {
+            "id": "1porn",
+            "name": "1Porn",
+            "version": "3.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/1porn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/1porn.ico"
+        },
+        {
+            "id": "sexvietsub",
+            "name": "Sex Việt Sub",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sexvietsub_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sexvietsub.ico"
+        },
+        {
+            "id": "cnporn",
+            "name": "Cnporn",
+            "version": "2.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cnporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cnporn.ico"
+        },
+        {
+            "id": "chinesporn",
+            "name": "Chineseporn",
+            "version": "2.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/chinesporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/chinesporn.ico"
+        },
+        {
+            "id": "vsphim",
+            "name": "Vsphim",
+            "version": "2.4",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vsphim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vsphim.ico"
+        },
+        {
+            "id": "xsexsub",
+            "name": "Xsexsub",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xsexsub_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xsexsub.ico"
+        },
+        {
+            "id": "91md",
+            "name": "91Md",
+            "version": "1.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/91md_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/91md.ico"
+        },
+        {
+            "id": "apilj",
+            "name": "Apilj",
+            "version": "1.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apilj_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apilj.ico"
+        },
+        {
+            "id": "jingpinx",
+            "name": "Jingpinx",
+            "version": "1.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/jingpinx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/jingpinx.ico"
+        },
+        {
+            "id": "shayuapi",
+            "name": "Shayuapi",
+            "version": "1.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shayuapi_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shayuapi.ico"
+        },
+        {
+            "id": "18porn",
+            "name": "18Porn",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/18porn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/18porn.ico"
+        },
+        {
+            "id": "4kporn",
+            "name": "4Kporn",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/4kporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/4kporn.ico"
+        },
+        {
+            "id": "ai2048",
+            "name": "Ai2048",
+            "version": "1.0.6",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/ai2048_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/ai2048.ico"
+        },
+        {
+            "id": "bemyhole",
+            "name": "Bemyhole",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bemyhole_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bemyhole.ico"
+        },
+        {
+            "id": "fanxxx",
+            "name": "Fanxxx",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fanxxx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fanxxx.ico"
+        },
+        {
+            "id": "haysex",
+            "name": "Haysex",
+            "version": "2.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/haysex_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/haysex.ico"
+        },
+        {
+            "id": "heovl",
+            "name": "Heovl",
+            "version": "2.4",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/heovl_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/heovl.ico"
+        },
+        {
+            "id": "javhd",
+            "name": "Javhd",
+            "version": "1.0.7",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javhd_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javhd.ico"
+        },
+        {
+            "id": "javml",
+            "name": "Javml",
+            "version": "1.0.0",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javml_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javml.ico"
+        },
+        {
+            "id": "krx18",
+            "name": "Krx18",
+            "version": "2.5",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/krx18_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/krx18.ico"
+        },
+        {
+            "id": "letsporn",
+            "name": "Letsporn",
+            "version": "2.4",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/letsporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/letsporn.ico"
+        },
+        {
+            "id": "lovecutes",
+            "name": "Lovecutes",
+            "version": "2.1.6",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/lovecutes_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/lovecutes.ico"
+        },
+        {
+            "id": "niacg",
+            "name": "Niacg",
+            "version": "1.0.0",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/niacg_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/niacg.ico"
+        },
+        {
+            "id": "phimsexai",
+            "name": "Phimsexai",
+            "version": "6.5.5",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimsexai_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimsexai.ico"
+        },
+        {
+            "id": "popkontv",
+            "name": "Popkontv",
+            "version": "1.0.2.1",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/popkontv_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/popkontv.ico"
+        },
+        {
+            "id": "porn00",
+            "name": "Porn00",
+            "version": "2.6.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porn00_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porn00.ico"
+        },
+        {
+            "id": "porna91shorts",
+            "name": "Porna 91",
+            "version": "1.2.1",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porna91shorts_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/porna91shorts.ico"
+        },
+        {
+            "id": "redgifs",
+            "name": "Redgifs",
+            "version": "1.0.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/redgifs_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/redgifs.ico"
+        },
+        {
+            "id": "sexdep",
+            "name": "Sexdep",
+            "version": "2.4",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sexdep_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sexdep.ico"
+        },
+        {
+            "id": "sextop1",
+            "name": "Sextop1",
+            "version": "1.2.5",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sextop1_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sextop1.ico"
+        },
+        {
+            "id": "soopvideo",
+            "name": "Soopvideo",
+            "version": "1.0.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/soopvideo_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/soopvideo.ico"
+        },
+        {
+            "id": "superporn",
+            "name": "Superporn",
+            "version": "3.6.11",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/superporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/superporn.ico"
+        },
+        {
+            "id": "trannymovs",
+            "name": "Trannymovs",
+            "version": "2.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/trannymovs_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/trannymovs.ico"
+        },
+        {
+            "id": "trannyone",
+            "name": "Trannyone",
+            "version": "2.4.7",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/trannyone_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/trannyone.ico"
+        },
+        {
+            "id": "viet69",
+            "name": "Viet69",
+            "version": "2.4.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/viet69_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/viet69.ico"
+        },
+        {
+            "id": "vlxx",
+            "name": "Vlxx",
+            "version": "1.0.9",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vlxx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vlxx.ico"
+        },
+        {
+            "id": "whoreshub",
+            "name": "Whoreshub",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/whoreshub_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/whoreshub.ico"
+        },
+        {
+            "id": "xvnnet",
+            "name": "Xvnnet",
+            "version": "2.2",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xvnnet_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xvnnet.ico"
+        },
+        {
+            "id": "hqporner",
+            "name": "HQPorner",
+            "version": "1.0.18",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hqporner_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hqporner.ico"
+        },
+        {
+            "id": "hanime",
+            "name": "Hanime",
+            "version": "1.2",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hanime_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hanime.ico"
+        },
+        {
+            "id": "hentaihaven",
+            "name": "Hentai Haven",
+            "version": "1.3.3",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaihaven_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaihaven.ico"
+        },
+        {
+            "id": "justporn",
+            "name": "Justporn",
+            "version": "2.3",
+            "type": "VIDEO",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/justporn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/justporn.ico"
+        },
+        {
+            "id": "javmoi",
+            "name": "JAVMới",
+            "version": "1.0.0",
+            "type": "MOVIE",
+            "isAdult": true,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javmoi_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javmoi.ico"
+        }
+    ]
+}

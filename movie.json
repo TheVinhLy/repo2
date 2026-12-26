@@ -1,0 +1,285 @@
+{
+    "version": 1,
+    "plugins": [
+        {
+            "id": "kkphim",
+            "name": "KKPhim",
+            "version": "1.0.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/kkphim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/kkphim.png"
+        },
+        {
+            "id": "phimxem4k",
+            "name": "PhimXem4K",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimxem4k_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimxem4k.ico"
+        },
+        {
+            "id": "offline_movie",
+            "name": "Phim Tải Về",
+            "version": "1.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_movie_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_movie.ico"
+        },
+        {
+            "id": "cityphim",
+            "name": "City Phim",
+            "version": "1.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cityphim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cityphim.ico"
+        },
+        {
+            "id": "film5",
+            "name": "Film 5",
+            "version": "1.0.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film5_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film5.ico"
+        },
+        {
+            "id": "film6",
+            "name": "Film 6 FPT",
+            "version": "1.0.1-fpt",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film6_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film6.ico"
+        },
+        {
+            "id": "film7",
+            "name": "Film 7 Studio Universal",
+            "version": "1.0.1-studio",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film7_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film7.ico"
+        },
+        {
+            "id": "dexter",
+            "name": "Dexter",
+            "version": "1.5.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dexter_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dexter.ico"
+        },
+        {
+            "id": "film4",
+            "name": "Film 4",
+            "version": "1.0.23",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film4_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film4.ico"
+        },
+        {
+            "id": "novahd",
+            "name": "Nguồn NovaHD",
+            "version": "2.7",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/novahd_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/novahd.ico"
+        },
+        {
+            "id": "bluphim",
+            "name": "Blu Phim",
+            "version": "1.0.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bluphim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bluphim.ico"
+        },
+        {
+            "id": "bilutv",
+            "name": "Bilutv",
+            "version": "2.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilutv_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilutv.ico"
+        },
+        {
+            "id": "phimchill",
+            "name": "Phim Chill",
+            "version": "4.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimchill_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimchill.ico"
+        },
+        {
+            "id": "phimlongtieng",
+            "name": "Phim Lồng Tiếng",
+            "version": "3.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimlongtieng_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimlongtieng.ico"
+        },
+        {
+            "id": "phimbom",
+            "name": "Phim Bom",
+            "version": "2.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimbom_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimbom.ico"
+        },
+        {
+            "id": "nguoncnew",
+            "name": "Phim NguonC VIP",
+            "version": "3.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nguoncnew_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nguoncnew.ico"
+        },
+        {
+            "id": "hdvnn",
+            "name": "HDVNN",
+            "version": "3.1.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hdvnn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hdvnn.ico"
+        },
+        {
+            "id": "toomva",
+            "name": "Toomva",
+            "version": "1.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/toomva_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/toomva.ico"
+        },
+        {
+            "id": "sieutamphim",
+            "name": "Siêu Tầm Phim",
+            "version": "3.12",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieutamphim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieutamphim.ico"
+        },
+        {
+            "id": "film4k",
+            "name": "Film4K",
+            "version": "3.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film4k_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film4k.ico"
+        },
+        {
+            "id": "clbpxVIP",
+            "name": "CLB Phim Xưa VIP",
+            "version": "2.3.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/clbpxVIP_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/clbpxVIP.ico"
+        },
+        {
+            "id": "vsmov",
+            "name": "Nguồn Vsmov",
+            "version": "2.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vsmov_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vsmov.ico"
+        },
+        {
+            "id": "onflix",
+            "name": "Onflix",
+            "version": "2.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/onflix_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/onflix.ico"
+        },
+        {
+            "id": "vicdn",
+            "name": "Nguồn Vicdn",
+            "version": "2.7",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vicdn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vicdn.ico"
+        },
+        {
+            "id": "dailymotion",
+            "name": "Dailymotion",
+            "version": "1.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dailymotion_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dailymotion.ico"
+        },
+        {
+            "id": "4kav",
+            "name": "4KAV",
+            "version": "1.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/4kav_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/4kav.ico"
+        },
+        {
+            "id": "film1",
+            "name": "Film 1",
+            "version": "1.0.7",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film1_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/film1.ico"
+        },
+        {
+            "id": "iqiyi",
+            "name": "iQIYI",
+            "version": "1.0.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/iqiyi_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/iqiyi.ico"
+        },
+        {
+            "id": "phimhdcs",
+            "name": "PhimHDCS",
+            "version": "1.4.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimhdcs_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimhdcs.ico"
+        },
+        {
+            "id": "phimnet",
+            "name": "Phimnet",
+            "version": "1.2.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimnet_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phimnet.ico"
+        },
+        {
+            "id": "rophim",
+            "name": "RoPhim",
+            "version": "2.6.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/rophim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/rophim.ico"
+        },
+        {
+            "id": "vn2c",
+            "name": "VN2C",
+            "version": "2.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vn2c_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vn2c.ico"
+        },
+        {
+            "id": "xem20",
+            "name": "Xem20",
+            "version": "1.2.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20.ico"
+        },
+        {
+            "id": "xem20acc",
+            "name": "Xem20 Tài Khoản",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20acc_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20acc.ico"
+        },
+        {
+            "id": "tts_edge",
+            "name": "TTS Lồng Tiếng Việt",
+            "version": "1.2.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_edge.ico"
+        },
+        {
+            "id": "tts_vieneu_onnx",
+            "name": "TTS VieNeu Offline",
+            "version": "1.1.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_vieneu_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tts_vieneu.ico"
+        },
+        {
+            "id": "cobephim",
+            "name": "CôBe Phim",
+            "version": "1.0.7",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cobephim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/cobephim.ico"
+        },
+        {
+            "id": "tvhay",
+            "name": "TVHay",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tvhay_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tvhay.ico"
+        },
+        {
+            "id": "phim4k",
+            "name": "Phim4K",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phim4k_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/phim4k.ico"
+        },
+        {
+            "id": "bapphim",
+            "name": "Bắp Phim",
+            "version": "1.0.0",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bapphim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bapphim.ico"
+        }
+    ]
+}
