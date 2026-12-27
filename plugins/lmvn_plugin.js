@@ -150,7 +150,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "lmvn",
         "name": "LMVN Truyện",
-        "version": "1.0.1",
+        "version": "1.0.1.1",
         "author": "VAAPP",
         "description": "Kho truyện online tổng hợp — Liên Mạng Việt Nam (LMVN)",
         "baseUrl": BASEURL,

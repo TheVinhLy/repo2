@@ -7,7 +7,7 @@ function getManifest() {
         return JSON.stringify({
             "id": "mehentai",
             "name": "Mehentai [XMANGA]",
-            "version": "2.2",
+            "version": "2.2.1",
             "author": "Alokillgtv",
             "info": "Plugin đọc truyện hentai, manhwa 18+ từ Mehentai",
             "headers": {
@@ -17,7 +17,7 @@ function getManifest() {
             "baseUrl": BASEURL,
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mehentai.ico",
             "isEnabled": true,
-            "isAdult": true,
+            "isAdult": false,
             "adblock": false,
             "orientation": "auto",
             "type": "MANGA",

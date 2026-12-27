@@ -150,7 +150,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "doctruyen14",
         "name": "DocTruyen14",
-        "version": "1.0.2",
+        "version": "1.0.2.1",
         "author": "VAAPP",
         "description": "Đọc truyện sex, truyện ma, truyện teen, truyện tình cảm",
         "baseUrl": BASEURL,
@@ -158,7 +158,7 @@ function getManifest() {
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/doctruyen14.ico",
         "referrer": BASEURL + "/",
         "isEnabled": true,
-        "isAdult": true,
+        "isAdult": false,
         "type": "NOVEL",
         "layoutType": "VERTICAL",
         "playerType": "exoplayer",

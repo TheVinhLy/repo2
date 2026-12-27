@@ -1,7 +1,7 @@
 // Auto-generated offline plugin: Truyện 18+ Tải Về
 var OFF_ID = "offline_xmanga";
 var OFF_NAME = "Truyện 18+ Tải Về";
-var OFF_MANIFEST_TYPE = "XMANGA";
+var OFF_MANIFEST_TYPE = "MANGA";
 var OFF_FILTER = "XMANGA";
 var OFF_DESC = "Truyện tranh 18+ đã tải về máy.";
 
@@ -49,7 +49,7 @@ function getManifest() {
     "name": OFF_NAME,
     "description": OFF_DESC,
     "emptyText": "Chưa có truyện 18+ nào được tải về. Hãy vào truyện → TẢI TRUYỆN.",
-    "version": "1.0",
+    "version": "1.0.1",
     "author": "Gom Hết",
     "info": "Danh sách truyện/chương đã tải về máy. Đọc offline, không cần mạng.",
     "baseUrl": "",
@@ -57,7 +57,7 @@ function getManifest() {
     "playerType": "exoplayer",
     "type": OFF_MANIFEST_TYPE,
     "isEnabled": true,
-    "isAdult": true
+    "isAdult": false
   });
 }
 

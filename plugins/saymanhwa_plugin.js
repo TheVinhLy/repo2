@@ -8,7 +8,7 @@ function getManifest() {
     return JSON.stringify({
       "id": "saymanhwa",
       "name": "Saymanhwa [XMANGA]",
-      "version": "2.2",
+      "version": "2.2.1",
       "author": "Alokillgtv",
       "info": "",
       "headers": {
@@ -17,7 +17,7 @@ function getManifest() {
       "baseUrl": BASEURL,
       "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/saymanhwa.ico",
       "isEnabled": true,
-      "isAdult": true,
+      "isAdult": false,
       "adblock": false,
       "orientation": "auto",
       "type": "MANGA",

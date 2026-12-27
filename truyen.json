@@ -225,6 +225,33 @@
             "isAdult": false,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyen4u_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyen4u.ico"
+        },
+        {
+            "id": "vivutruyennet",
+            "name": "VivuTruyen.net",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vivutruyennet_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/vivutruyennet.ico"
+        },
+        {
+            "id": "truyenhh",
+            "name": "TruyenHH",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenhh_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenhh.ico"
+        },
+        {
+            "id": "monkeydd",
+            "name": "MonkeyDD",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/monkeydd_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/monkeydd.ico"
         }
     ]
 }
