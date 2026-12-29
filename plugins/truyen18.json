@@ -1,0 +1,167 @@
+{
+    "version": 1,
+    "plugins": [
+        {
+            "id": "offline_xmanga",
+            "name": "Truyện 18+ Tải Về",
+            "version": "1.0.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_xmanga_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_xmanga.ico"
+        },
+        {
+            "id": "fapmanga",
+            "name": "Fapmanga",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fapmanga_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/fapmanga.ico"
+        },
+        {
+            "id": "hentaivnx",
+            "name": "Hentaivnx",
+            "version": "2.3.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaivnx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hentaivnx.ico"
+        },
+        {
+            "id": "mehentai",
+            "name": "Mehentai",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mehentai_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/mehentai.ico"
+        },
+        {
+            "id": "sayhentai",
+            "name": "SayHentai",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sayhentai_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sayhentai.ico"
+        },
+        {
+            "id": "saymanhwa",
+            "name": "Saymanhwa",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/saymanhwa_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/saymanhwa.ico"
+        },
+        {
+            "id": "truyenvi",
+            "name": "truyenvi",
+            "version": "2.2.1",
+            "type": "MANGA",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenvi_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenvi.ico"
+        },
+        {
+            "id": "lmvn",
+            "name": "LMVN Truyện",
+            "version": "1.0.1.1",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/lmvn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/lmvn.ico"
+        },
+        {
+            "id": "doctruyen14",
+            "name": "DocTruyen14",
+            "version": "1.0.2.1",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/doctruyen14_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/doctruyen14.ico"
+        },
+        {
+            "id": "truyenc",
+            "name": "TruyenC",
+            "version": "1.0.1.1",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenc_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenc.ico"
+        },
+        {
+            "id": "truyenxx",
+            "name": "TruyenXX",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxx.ico"
+        },
+        {
+            "id": "truyenheo",
+            "name": "TruyenHeo",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenheo_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenheo.ico"
+        },
+        {
+            "id": "truyensexvn",
+            "name": "TruyenSexVN",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyensexvn_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyensexvn.ico"
+        },
+        {
+            "id": "truyenxxx",
+            "name": "Truyen.XXX",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxxx_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxxx.ico"
+        },
+        {
+            "id": "truyenxs",
+            "name": "TruyenXS",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxs_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxs.ico"
+        },
+        {
+            "id": "truyenxxvip",
+            "name": "TruyenXX.vip",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxxvip_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyenxxvip.ico"
+        },
+        {
+            "id": "truyen18name",
+            "name": "Truyen18.name",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyen18name_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/truyen18name.ico"
+        },
+        {
+            "id": "sieupham",
+            "name": "SieuPham",
+            "version": "1.0.0",
+            "type": "NOVEL",
+            "isAdult": false,
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieupham_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/sieupham.ico"
+        }
+    ]
+}

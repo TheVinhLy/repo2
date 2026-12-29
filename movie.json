@@ -109,7 +109,7 @@
         {
             "id": "nguoncnew",
             "name": "Phim NguonC VIP",
-            "version": "3.3",
+            "version": "3.5",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nguoncnew_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nguoncnew.ico"
         },

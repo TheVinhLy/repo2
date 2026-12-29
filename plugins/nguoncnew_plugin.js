@@ -4,7 +4,14 @@
 /* =============================================================================
    NGUONC DIRECT SCRAPE — GHI CHÚ KỸ THUẬT (cập nhật 2026-10)
 
-   LUỒNG ĐANG DÙNG (không cần WebView, không cần hook crypto):
+   CẬP NHẬT v3.4 (2026-12): server bỏ "hls" (403 native_unsupported), giờ dùng:
+     - playlist_format:"aesgcm-v2", referrer/frame_origins = phim.nguonc.com
+     - GET playlist phải kèm X-Stream-Proof / X-Stream-Ticket (issue.s02d)
+     - playlist #ENC-AESGCM -> nguoncDecryptPlaylist() (HMAC + AppCrypto.decryptAesGcm)
+     - segment: Referer/Origin = origin của embed (embedN.streamc.xyz)
+   Phần mô tả bên dưới là luồng cũ (v3.3), giữ để tham khảo.
+
+   LUỒNG CŨ (không cần WebView, không cần hook crypto):
    1) POST <embed.php?hash=...>
       body: {
         action:"bootstrap",
@@ -63,14 +70,15 @@ function getManifest() {
     return JSON.stringify({
         "id": "nguoncnew",
         "name": "Phim NguonC VIP",
-        "version": "3.3",
+        "version": "3.5",
         "baseUrl": "https://phim.nguonc.com",
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nguoncnew.ico",
         "isEnabled": true,
         "type": "MOVIE",
         "popup_html": popuphtml,
         "author": "Alokillgtv",
-        "playerType": "exoplayer"
+        // "auto": link trực tiếp (mimeType HLS) → ExoPlayer; fallback text/html → WebView (chạy Custom-Js)
+        "playerType": "auto"
     });
 }
 
@@ -365,7 +373,7 @@ function nguoncOrigin(url) {
     return m ? m[1] : "";
 }
 
-function nguoncPostJson(api, payload, referer) {
+function nguoncPostJson(api, payload) {
     return httpRequest(api, {
         method: "POST",
         headers: {
@@ -373,7 +381,7 @@ function nguoncPostJson(api, payload, referer) {
             "Accept": "*/*",
             "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
             "User-Agent": NGUONC_UA,
-            "Referer": referer || NGUONC_REF,
+            "Referer": api,
             "Origin": nguoncOrigin(api)
         },
         body: JSON.stringify(payload)
@@ -381,19 +389,114 @@ function nguoncPostJson(api, payload, referer) {
 }
 
 function nguoncBootstrap(api, referer) {
-    var frameOrigin = String(referer || NGUONC_REF).replace(/\/+$/, "");
+    var frameOrigin = String(referer).replace(/\/+$/, "");
     var res = nguoncPostJson(api, {
         action: "bootstrap",
-        referrer: referer || NGUONC_REF,
+        referrer: referer,
         frame_origins: [frameOrigin],
         request_grant: true,
-        playlist_format: "hls",
+        playlist_format: "aesgcm-v2",
         pretty_url: true,
         path_chunks: true,
         bootstrap_format: "json"
-    }, referer);
-    if (!res || res.status !== 200) throw new Error("bootstrap HTTP " + (res ? res.status : "?"));
-    return JSON.parse(res.body);
+    });
+    if (!res || res.status !== 200) throw new Error("bootstrap HTTP " + (res ? res.status : "?") + " " + String(res && res.body || "").substring(0, 80));
+    var j = JSON.parse(res.body);
+    j._frameOrigin = frameOrigin;
+    return j;
+}
+
+// ---- Giải mã playlist aesgcm-v2 ----
+var NGUONC_B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+
+function nguoncBytesToB64(b) {
+    var out = "", i;
+    for (i = 0; i + 2 < b.length; i += 3) {
+        var n = (b[i] << 16) | (b[i + 1] << 8) | b[i + 2];
+        out += NGUONC_B64.charAt(n >> 18 & 63) + NGUONC_B64.charAt(n >> 12 & 63) + NGUONC_B64.charAt(n >> 6 & 63) + NGUONC_B64.charAt(n & 63);
+    }
+    if (i < b.length) {
+        var n2 = b[i] << 16 | ((i + 1 < b.length ? b[i + 1] : 0) << 8);
+        out += NGUONC_B64.charAt(n2 >> 18 & 63) + NGUONC_B64.charAt(n2 >> 12 & 63);
+        out += (i + 1 < b.length) ? NGUONC_B64.charAt(n2 >> 6 & 63) + "=" : "==";
+    }
+    return out;
+}
+
+function nguoncHexToB64(hex) {
+    var b = [];
+    for (var i = 0; i + 1 < hex.length; i += 2) b.push(parseInt(hex.substr(i, 2), 16));
+    return nguoncBytesToB64(b);
+}
+
+function nguoncUtf8(s) {
+    s = unescape(encodeURIComponent(s));
+    var b = [];
+    for (var i = 0; i < s.length; i++) b.push(s.charCodeAt(i));
+    return b;
+}
+
+// SHA-256 / HMAC thuần JS (dự phòng khi AppCrypto.hmacSha256 không có)
+function nguoncSha256(bytes) {
+    var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var m = bytes.slice(), bl = bytes.length * 8;
+    m.push(0x80);
+    while (m.length % 64 !== 56) m.push(0);
+    for (var s = 56; s >= 0; s -= 8) m.push(s >= 32 ? Math.floor(bl / Math.pow(2, s)) & 255 : (bl >>> s) & 255);
+    var w = new Array(64);
+    function r(x, n) { return (x >>> n) | (x << (32 - n)); }
+    for (var o = 0; o < m.length; o += 64) {
+        for (var t = 0; t < 16; t++) w[t] = (m[o + t * 4] << 24) | (m[o + t * 4 + 1] << 16) | (m[o + t * 4 + 2] << 8) | m[o + t * 4 + 3];
+        for (t = 16; t < 64; t++) {
+            var s0 = r(w[t - 15], 7) ^ r(w[t - 15], 18) ^ (w[t - 15] >>> 3);
+            var s1 = r(w[t - 2], 17) ^ r(w[t - 2], 19) ^ (w[t - 2] >>> 10);
+            w[t] = (w[t - 16] + s0 + w[t - 7] + s1) | 0;
+        }
+        var a = H[0], b = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+        for (t = 0; t < 64; t++) {
+            var t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[t] + w[t]) | 0;
+            var t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0;
+            h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+        }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+        H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    var out = [];
+    for (var k = 0; k < 8; k++) out.push((H[k] >>> 24) & 255, (H[k] >>> 16) & 255, (H[k] >>> 8) & 255, H[k] & 255);
+    return out;
+}
+
+function nguoncHmacSha256B64(message, secret) {
+    try {
+        if (typeof AppCrypto !== "undefined" && AppCrypto.hmacSha256) {
+            var hex = AppCrypto.hmacSha256(message, secret);
+            if (hex && /^[0-9a-f]{64}$/i.test(hex)) return nguoncHexToB64(hex);
+        }
+    } catch (e) {}
+    var key = nguoncUtf8(secret), msg = nguoncUtf8(message);
+    if (key.length > 64) key = nguoncSha256(key);
+    while (key.length < 64) key.push(0);
+    var ip = [], op = [];
+    for (var i = 0; i < 64; i++) { ip.push(key[i] ^ 0x36); op.push(key[i] ^ 0x5c); }
+    return nguoncBytesToB64(nguoncSha256(op.concat(nguoncSha256(ip.concat(msg)))));
+}
+
+// key = HMAC-SHA256(key="stream-derive-v1", data=videoHash); iv = hex; data = base64 sau #EXT-X-B65 (tag 16 byte ở cuối)
+function nguoncDecryptPlaylist(body, videoHash) {
+    var ivm = /#ENC-AESGCM;iv=([a-fA-F0-9]+)/i.exec(body);
+    if (!ivm) throw new Error("Playlist mã hoá thiếu iv");
+    var lines = body.split(/\r?\n/), data = "", started = false;
+    for (var i = 0; i < lines.length; i++) {
+        var t = lines[i].trim();
+        if (/^#EXT-X-B65/i.test(t)) { started = true; continue; }
+        if (started && t && t.charAt(0) !== "#") data += t;
+    }
+    if (!data) throw new Error("Playlist mã hoá rỗng");
+    if (typeof AppCrypto === "undefined" || !AppCrypto.decryptAesGcm) throw new Error("Thiếu AppCrypto.decryptAesGcm");
+    var plain = AppCrypto.decryptAesGcm(nguoncHmacSha256B64(videoHash, "stream-derive-v1"), nguoncHexToB64(ivm[1]), data);
+    if (!plain || String(plain).indexOf("#EXTM3U") < 0) throw new Error("Giải mã playlist thất bại");
+    return String(plain);
 }
 
 function nguoncAbsoluteUrl(base, rel) {
@@ -431,7 +534,10 @@ function nguoncResolve(embedUrl) {
     var api = String(embedUrl || "").split("|")[0];
     if (!/^https?:\/\//i.test(api)) throw new Error("URL embed không hợp lệ");
 
-    var refs = [NGUONC_REF, "https://phim.nguonc.com/"];
+    var hm = /[?&]hash=([^&#]+)/i.exec(api);
+    var videoHash = hm ? decodeURIComponent(hm[1]) : "";
+    var embedOrigin = nguoncOrigin(api);
+    var refs = ["https://phim.nguonc.com/", NGUONC_REF];
     var boot = null;
     var lastError = null;
     for (var i = 0; i < refs.length; i++) {
@@ -448,34 +554,35 @@ function nguoncResolve(embedUrl) {
     }
     if (!boot) throw (lastError || new Error("Không lấy được bootstrap"));
 
-    var requestApi = boot.api || api;
-    var frameOrigin = NGUONC_REF.replace(/\/+$/, "");
+    var requestApi = api;
     var issueRes = nguoncPostJson(requestApi, {
         action: "issue",
         bootstrap: boot.bootstrap,
         turnstile_response: "",
-        playlist_format: "hls",
+        playlist_format: "aesgcm-v2",
         pretty_url: true,
         path_chunks: true,
-        frame_origins: [frameOrigin]
-    }, NGUONC_REF);
+        frame_origins: [boot._frameOrigin]
+    });
     if (!issueRes || issueRes.status !== 200) throw new Error("issue HTTP " + (issueRes ? issueRes.status : "?"));
     var issue = JSON.parse(issueRes.body);
     if (!issue.playlist) throw new Error("issue không trả playlist");
 
-    var apiOrigin = nguoncOrigin(requestApi);
-    var playlistOrigin = nguoncOrigin(issue.playlist) || apiOrigin;
-    var plRes = httpRequest(issue.playlist, {
-        method: "GET",
-        headers: {
-            "Accept": "*/*",
-            "User-Agent": NGUONC_UA,
-            "Referer": NGUONC_REF,
-            "Origin": apiOrigin
-        }
-    });
+    var plHeaders = {
+        "Accept": "*/*",
+        "User-Agent": NGUONC_UA,
+        "Referer": api,
+        "Origin": embedOrigin
+    };
+    // Server bắt buộc proof/ticket, thiếu sẽ 403 session_denied
+    if (issue.s02d) {
+        if (issue.s02d.proof) plHeaders["X-Stream-Proof"] = issue.s02d.proof;
+        if (issue.s02d.ticket) plHeaders["X-Stream-Ticket"] = issue.s02d.ticket;
+    }
+    var plRes = httpRequest(issue.playlist, { method: "GET", headers: plHeaders });
     if (!plRes || plRes.status !== 200) throw new Error("playlist HTTP " + (plRes ? plRes.status : "?"));
     var m3u8 = String(plRes.body || "").replace(/^\uFEFF/, "").trim();
+    if (m3u8.indexOf("#ENC-AESGCM") >= 0) m3u8 = nguoncDecryptPlaylist(m3u8, videoHash).replace(/^\uFEFF/, "").trim();
     if (m3u8.indexOf("#EXTM3U") !== 0) throw new Error("Playlist không hợp lệ");
     m3u8 = nguoncAbsolutizePlaylist(m3u8, issue.playlist);
 
@@ -486,9 +593,10 @@ function nguoncResolve(embedUrl) {
         mimeType: "application/x-mpegURL",
         isEmbed: false,
         headers: {
+            // Segment (CDN hihihoho) chỉ nhận Referer/Origin = origin của embed
             "User-Agent": NGUONC_UA,
-            "Referer": playlistOrigin + "/",
-            "Origin": playlistOrigin,
+            "Referer": embedOrigin + "/",
+            "Origin": embedOrigin,
             "Accept": "*/*"
         },
         subtitles: []
@@ -505,18 +613,33 @@ function nguoncResolve(embedUrl) {
     return result;
 }
 
+/* Dự phòng: mở embed trong WebView ngầm, hook crypto.subtle.decrypt để bắt playlist
+   đã giải mã rồi đẩy sang ExoPlayer (SnifferBridge.playM3u8Content). */
+function nguoncHookJs(embedOrigin) {
+    var hdr = JSON.stringify({ "Referer": embedOrigin + "/", "Origin": embedOrigin, "User-Agent": NGUONC_UA });
+    return "(function(){if(window.__NGC_HOOK__)return;window.__NGC_HOOK__=1;var done=0;" +
+        "function L(m,t){try{if(window.SnifferBridge){SnifferBridge.log(m);if(t&&SnifferBridge.toast)SnifferBridge.toast(m,1500);}}catch(e){}}" +
+        "function ok(s){return typeof s==='string'&&s.trim().indexOf('#EXTM3U')===0&&(s.indexOf('#EXTINF')>-1||s.indexOf('#EXT-X-STREAM-INF')>-1);}" +
+        "function send(s){if(done)return;done=1;L('NguonC: bắt được playlist, đang phát...',true);" +
+        "try{SnifferBridge.playM3u8Content(s,location.href," + JSON.stringify(hdr) + ");}catch(e){try{SnifferBridge.playM3u8Content(s," + JSON.stringify(hdr) + ");}catch(e2){L('dispatch lỗi '+e2.message);}}}" +
+        "try{var od=crypto.subtle.decrypt;crypto.subtle.decrypt=function(){var a=arguments,self=this;return od.apply(self,a).then(function(buf){" +
+        "if(!done){try{var t=new TextDecoder('utf-8').decode(buf);if(ok(t))send(t);}catch(e){}}return buf;});};L('NguonC: hook OK');}catch(e){L('hook lỗi '+e.message);}" +
+        "setTimeout(function(){if(!done)L('NguonC: quá 25s chưa bắt được playlist',true);},25000);" +
+        "})();";
+}
+
 function nguoncEmbedResult(url) {
     var api = String(url || "").split("|")[0];
+    var origin = nguoncOrigin(api) || NGUONC_REF.replace(/\/+$/, "");
     return {
         url: api,
         mimeType: "text/html",
         isEmbed: true,
         headers: {
-            "Referer": NGUONC_REF,
-            "Origin": NGUONC_REF,
+            "Referer": "https://phim.nguonc.com/",
             "User-Agent": NGUONC_UA,
-            "Accept": "*/*",
-            "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7"
+            "Accept-Language": "vi-VN,vi;q=0.9,en-US;q=0.8,en;q=0.7",
+            "Custom-Js": nguoncHookJs(origin)
         },
         subtitles: []
     };
@@ -537,7 +660,9 @@ function parseDetailResponse(html, url) {
         console.log("NguonC direct: " + nguoncOrigin(result.baseUrl) + " (" + result.m3u8Content.split(/\r?\n/).length + " dòng, url=" + (result.url.indexOf("blob:") === 0 ? "blob" : "playlist") + ")");
         return JSON.stringify(result);
     } catch (e) {
-        console.log("NguonC direct error: " + (e && e.message ? e.message : e) + " → fallback embed");
+        var msg = (e && e.message ? e.message : String(e));
+        console.log("NguonC direct error: " + msg + " → fallback embed");
+        try { toast("NguonC: link trực tiếp lỗi (" + msg + "), chuyển qua WebView"); } catch (te) {}
         return JSON.stringify(nguoncEmbedResult(api));
     }
 }
