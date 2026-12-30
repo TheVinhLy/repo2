@@ -10,7 +10,7 @@ function getManifest() {
       "id": "animehay",
       "name": "Animehay [ANIME]",
       "description": "Anime siêu hay.",
-      "version": "2.2",
+      "version": "2.2.1",
       "author": "Alokillgtv",
       "info": "",
       "baseUrl": BASEURL,
@@ -23,7 +23,7 @@ function getManifest() {
 };
 
 if (typeof httpRequest === "function") {
-  var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323", {method: "POST"});
+  var res = httpRequest("https://raw.githubusercontent.com/TheVinhLy/repo2/main/domain.json?debug=9780752&time=2323", {method: "GET"});
   if (res && res.isSuccessful) {
     var resobj = JSON.parse(res.body);
     BASEURL = resobj[iddomain].new;   
@@ -575,7 +575,7 @@ function parseDetailResponse(html, url) {
     } catch (e) {
         log("parseDetailResponse[err]:\n " + e);
         return JSON.stringify({ 
-          url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+          url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
           mimeType: "video/mp4", 
           isEmbed: false, headers: {}, subtitles: [] 
         });
@@ -607,7 +607,7 @@ function parseEmbedResponse(html, url) {
     } catch (e) {
         log("parseEmbedResponse[err]:\n " + e);
         return JSON.stringify({ 
-          url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+          url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
           mimeType: "video/mp4", 
           isEmbed: false, headers: {}, subtitles: [] 
         });

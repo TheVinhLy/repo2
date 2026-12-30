@@ -9,7 +9,7 @@ function getManifest() {
       "id": "hhpanda",
       "name": "HHPanda [ANIME]",
       "description": "Anime siêu hay.",
-      "version": "2.5",
+      "version": "2.5.1",
       "info": "Thêm server 4K V1/V2 + 1080 V1/V2 (ids theo chất lượng).",
       "baseUrl": BASEURL,
       "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hhpanda.ico",
@@ -22,8 +22,8 @@ function getManifest() {
 
 if (NEWDOMAIN) {
     if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323", {
-            method: "POST"
+        var res = httpRequest("https://raw.githubusercontent.com/TheVinhLy/repo2/main/domain.json?debug=9780752&time=2323", {
+            method: "GET"
         });
         if (res && res.isSuccessful) {
             var resobj = JSON.parse(res.body);
@@ -782,7 +782,7 @@ function parseDetailResponse(html, pageUrl, datasend) {
     } catch (e) {
         console.log("parseDetailResponse[err]:\n " + e);
     return JSON.stringify({ 
-      url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+      url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
       mimeType: "video/mp4", 
       isEmbed: false, headers: {}, subtitles: [] 
     });
@@ -1226,7 +1226,7 @@ function parseEmbedResponse(html, url) {
         log("parseEmbedResponse[err]:\n " + e);
     }
     return JSON.stringify({ 
-        url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+        url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
         mimeType: "video/mp4", 
         isEmbed: false, headers: {}, subtitles: [] 
     });

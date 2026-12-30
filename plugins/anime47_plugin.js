@@ -8,8 +8,8 @@ var popup_html = "";
 NEWDOMAIN = true;
 if (NEWDOMAIN) {
     if (typeof httpRequest === "function") {
-        var res = httpRequest("https://vaxplugin.alokillgtv.workers.dev/jsonStore/domain.json?debug=9780752&time=2323", {
-            method: "POST"
+        var res = httpRequest("https://raw.githubusercontent.com/TheVinhLy/repo2/main/domain.json?debug=9780752&time=2323", {
+            method: "GET"
         });
         if (res && res.isSuccessful) {
             console.log("Lấy đc data")
@@ -30,7 +30,7 @@ function getManifest() {
       "id": "anime47",
       "name": "Anime47 [ANIME]",
       "description": "Nguồn phim Anime47",
-      "version": "2.3",
+      "version": "2.3.1",
       "author": "Alokillgtv",
       "info": "Nguồn phim Anime của VN.\nNguồn có server riêng nên xem video rất nhanh và mượt.",
       "baseUrl": BASEURL,
@@ -473,7 +473,7 @@ function parseDetailResponse(html, url) {
     } catch (e) {
         console.log("parseDetailResponse[err]:\n " + e);
         return JSON.stringify({ 
-          url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+          url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
           mimeType: "video/mp4", 
           isEmbed: false, headers: {}, subtitles: [] 
         });
@@ -548,7 +548,7 @@ function parseEmbedResponse(html, url) {
     } catch (e) {
         console.log("[Lỗi parseEmbedResponse]", e);
         return JSON.stringify({ 
-          url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+          url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
           mimeType: "video/mp4", 
           isEmbed: false, headers: {}, subtitles: [] 
         });

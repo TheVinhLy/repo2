@@ -284,21 +284,21 @@
         {
             "id": "allshort",
             "name": "All Short [SHORT]",
-            "version": "1.0.4",
+            "version": "1.0.5",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/allshort_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/allshort.ico"
         },
         {
             "id": "anime47",
             "name": "Anime47 [ANIME]",
-            "version": "2.3",
+            "version": "2.3.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/anime47_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/anime47.ico"
         },
         {
             "id": "animehay",
             "name": "Animehay [ANIME]",
-            "version": "2.2",
+            "version": "2.2.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/animehay_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/animehay.ico"
         },
@@ -312,7 +312,7 @@
         {
             "id": "bilibili",
             "name": "Bilibili [ANIME]",
-            "version": "1.17.3",
+            "version": "1.17.4",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilibili_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilibili.ico"
         },
@@ -340,14 +340,14 @@
         {
             "id": "dramabox",
             "name": "Dramabox [SHORT]",
-            "version": "2.3",
+            "version": "2.3.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dramabox_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dramabox.ico"
         },
         {
             "id": "flextv",
             "name": "Flextv [SHORT]",
-            "version": "2.3",
+            "version": "2.3.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/flextv_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/flextv.ico"
         },
@@ -361,7 +361,7 @@
         {
             "id": "hhpanda",
             "name": "HHPanda [ANIME]",
-            "version": "2.5",
+            "version": "2.5.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hhpanda_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hhpanda.ico"
         },
@@ -403,14 +403,14 @@
         {
             "id": "nartodrama",
             "name": "Narto [SHORT]",
-            "version": "2.2",
+            "version": "2.2.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nartodrama_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nartodrama.ico"
         },
         {
             "id": "netshort",
             "name": "Netshort [SHORT]",
-            "version": "2.2",
+            "version": "2.2.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/netshort_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/netshort.ico"
         },
@@ -452,7 +452,7 @@
         {
             "id": "shortflix",
             "name": "Shortflix [SHORT]",
-            "version": "2.6.2",
+            "version": "2.6.3",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortflix_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortflix.ico"
         },
@@ -466,21 +466,21 @@
         {
             "id": "shortmax",
             "name": "Shortmax [SHORT]",
-            "version": "2.2",
+            "version": "2.2.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortmax_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortmax.ico"
         },
         {
             "id": "theshortfilmshow",
             "name": "Theshortfilmshow [SHORT]",
-            "version": "1.4",
+            "version": "1.4.1",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/theshortfilmshow_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/theshortfilmshow.ico"
         },
         {
             "id": "tutientv",
             "name": "TuTiênTV",
-            "version": "1.0.3",
+            "version": "1.0.4",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tutientv_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tutientv.ico"
         },

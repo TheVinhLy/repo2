@@ -14,7 +14,7 @@ function getManifest() {
     return JSON.stringify({
       "id": "bilibili",
       "name": "Bilibili [ANIME]",
-      "version": "1.17.3",
+      "version": "1.17.4",
       "author": "Alokillgtv",
       "info": "Update 1.17.2: probe + fallback đa tầng (quality/backup/retry) cho cả anime & UGC — fix lỗi 403 chập chờn, bỏ host backup đã chết, sửa đơn vị duration.",
       "baseUrl": "https://bilibili.alokillgtv02.workers.dev/login",
@@ -4061,7 +4061,7 @@ return JSON.stringify({
   } catch(e) {
     console.log('[parseDetailResponse] ERR: ' + (e.message || e));
     return JSON.stringify({
-      url: 'https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4',
+      url: 'https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4',
       mimeType: 'video/mp4',
       isEmbed: false, headers: {}, subtitles: []
     });
@@ -4072,7 +4072,7 @@ function parseEmbedResponse(html, url) {
     try {
         // Plugin này không dùng embed → trả về lỗi rõ ràng
         return JSON.stringify({
-            url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4",
+            url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4",
             mimeType: "video/mp4",
             isEmbed: false,
             headers: {},
@@ -4081,7 +4081,7 @@ function parseEmbedResponse(html, url) {
     } catch (e) {
         console.log('[parseEmbedResponse] err: ' + (e.message || e));
         return JSON.stringify({
-            url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4",
+            url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4",
             mimeType: "video/mp4",
             isEmbed: false, headers: {}, subtitles: []
         });

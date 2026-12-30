@@ -6,7 +6,7 @@ function getManifest() {
         "id": "nartodrama",
         "name": "Narto [SHORT]",
         "description": "Phim Ngắn lồng tiếng vietsub hay",
-        "version": "2.2",
+        "version": "2.2.1",
         "info": "Nguồn phim ngắn siêu hay, một vài bộ phim nên xem theo chiều dọc. App có hỗ trợ nhé. Hãy nhấn thử lại nếu không tải được video.",
         "baseUrl": "https://nartodrame.alokillgtv.workers.dev",
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nartodrama.ico",
@@ -710,7 +710,7 @@ function parseDetailResponse(html, url) {
     } catch (e) {
         console.log("parseDetailResponse[err]:\n " + e.message);
     return JSON.stringify({ 
-      url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+      url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
       mimeType: "video/mp4", 
       isEmbed: false, headers: {}, subtitles: [] 
     });
@@ -802,7 +802,7 @@ function parseEmbedResponse(html, url, datasend) {
         // Bắt toàn bộ lỗi phát sinh và trả về JSON rỗng an toàn cho Player
         console.log("[Lỗi parseEmbedResponse]: " + (e.message || e));
     return JSON.stringify({ 
-      url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+      url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
       mimeType: "video/mp4", 
       isEmbed: false, headers: {}, subtitles: [] 
     });

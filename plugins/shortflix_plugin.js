@@ -13,7 +13,7 @@ function getManifest() {
         "id": "shortflix",
         "name": "Shortflix [SHORT]",
         "description": "Phim Ngắn lồng tiếng vietsub hay",
-        "version": "2.6.2",
+        "version": "2.6.3",
         "info": "",
         "baseUrl": "https://www.shortflix.net",
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortflix.ico",
@@ -294,72 +294,72 @@ function catelist(){
   return `[
   {
     "id": "&source=netshort&language=vi_VN&lang=vi_VN",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/netshort.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/netshort.jpg",
     "title": "Netshort (Vietsub)"
   },
   {
     "id": "&source=flextv&language=vi_VN&lang=vi_VN",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/flextv.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/flextv.jpg",
     "title": "Flextv (Vietsub)"
   },
   {
     "id": "&source=reelshort&language=vi_VN&lang=vi_VN",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/dramashorts.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/dramashorts.jpg",
     "title": "Dramashorts (Vietsub)"
   },
   {
     "id": "&source=dramawave&language=vi_VN&lang=vi_VN",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/dramawave.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/dramawave.jpg",
     "title": "Dramawave (Vietsub)"
   },
   {
     "id": "&source=shorttv&language=vi_VN&lang=vi_VN",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/shorttv.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/shorttv.jpg",
     "title": "Shorttv (Vietsub)"
   },
   {
     "id": "&source=stardust&language=vi_VN&lang=vi_VN",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/stardust.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/stardust.jpg",
     "title": "Stardust (Vietsub)"
   },
   {
     "id": "&source=dramatv",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/dramatv.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/dramatv.jpg",
     "title": "Dramatv (AIsub)"
   },
   {
     "id": "&source=vigloo",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/vigloo.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/vigloo.jpg",
     "title": "Vigloo (AIsub)"
   },
   {
     "id": "&source=candyjar",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/candyjar.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/candyjar.jpg",
     "title": "Candyjar (AIsub)"
   },
   {
     "id": "&source=joyreels",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/joyreels.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/joyreels.jpg",
     "title": "Joyreels (Engsub)"
   },
   {
     "id": "&source=flareflow",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/flareflow.jpg?123",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/flareflow.jpg?123",
     "title": "Flareflow (Engsub)"
   },
   {
     "id": "&source=flickreels",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/flickreels.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/flickreels.jpg",
     "title": "Flickreels (Engsub)"
   },
   {
     "id": "&source=minutedrama",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/minutedrama.jpg?123",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/minutedrama.jpg?123",
     "title": "Minutedrama (Engsub)"
   },
   {
     "id": "&source=kalostv",
-    "img": "https://vaxplugin.alokillgtv.workers.dev/img/shortflix/kalostv.jpg",
+    "img": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/img/shortflix/kalostv.jpg",
     "title": "Kalostv (Engsub)"
   }  
 ]`
@@ -746,7 +746,7 @@ function parseDetailResponse(html, url) {
     } catch (e) {
         log("parseDetailResponse[err]:\n " + e);
         return JSON.stringify({ 
-          url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+          url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
           mimeType: "video/mp4", 
           isEmbed: false, headers: {}, subtitles: [] 
         });
@@ -781,7 +781,7 @@ function parseEmbedResponse(html, url, datasend) {
     } catch (e) {
       console.log("[Lỗi parseEmbedResponse]", e);
       return JSON.stringify({ 
-        url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+        url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
         mimeType: "video/mp4", 
         isEmbed: false, headers: {}, subtitles: [] 
       });

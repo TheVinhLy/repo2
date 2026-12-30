@@ -8,7 +8,7 @@ function getManifest() {
     return JSON.stringify({
       "id": "dramabox",
       "name": "Dramabox [SHORT]",
-      "version": "2.3",
+      "version": "2.3.1",
       "author": "Alokillgtv",
       "info": "Nguồn phim ngắn nước ngoài.",
       "baseUrl": BASEURL,
@@ -474,7 +474,7 @@ function parseMovieDetail(html, url) {
     } catch (e) {
       console.log("[Lỗi parseDetailResponse]", e);
       return JSON.stringify({ 
-        url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4", 
+        url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4", 
         mimeType: "video/mp4", 
         isEmbed: false, headers: {}, subtitles: [] 
       });
@@ -544,7 +544,7 @@ function parseMovieDetail(html, url) {
     } catch (e) {
         console.log("parseDetailResponse[err]:\n " + e);
         return JSON.stringify({
-            url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4",
+            url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4",
             mimeType: "video/mp4",
             isEmbed: false,
             headers: {},

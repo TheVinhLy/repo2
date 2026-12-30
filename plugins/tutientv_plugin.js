@@ -19,7 +19,7 @@ function getManifest() {
     return JSON.stringify({
         id: "tutientv",
         name: "TuTiênTV",
-        version: "1.0.3",
+        version: "1.0.4",
         author: "alokillgtv",
         description: "Phim tu tiên, huyền huyễn, tiên hiệp từ tutien.com.vn",
         baseUrl: TT_SITE,
@@ -407,7 +407,7 @@ function parseDetailResponse(raw, url, datasend) {
     } catch (e) {
         ttLog("parseDetailResponse err: " + e.message);
         return JSON.stringify({
-            url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4",
+            url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4",
             mimeType: "video/mp4",
             isEmbed: false,
             headers: {},

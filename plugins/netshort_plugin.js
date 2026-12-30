@@ -8,7 +8,7 @@ function getManifest() {
     return JSON.stringify({
       "id": "netshort",
       "name": "Netshort [SHORT]",
-      "version": "2.2",
+      "version": "2.2.1",
       "author": "Alokillgtv",
       "info": "Nguồn phim ngắn của netshort",
       "baseUrl": BASEURL,
@@ -1466,7 +1466,7 @@ function parseMovieDetail(html, url) {
     } catch (e) {
       console.log("[Lỗi parseDetailResponse]", e);
       return JSON.stringify({
-        url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4",
+        url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4",
         mimeType: "video/mp4",
         isEmbed: false,
         headers: {},
@@ -1488,7 +1488,7 @@ function parseMovieDetail(html, url) {
     } catch (e) {
       console.log("parseEmbedResponse[err]:\n " + e);
       return JSON.stringify({
-        url: "https://vaxplugin.alokillgtv.workers.dev/blankvd.mp4",
+        url: "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/blankvd.mp4",
         mimeType: "video/mp4",
         isEmbed: false,
         headers: {},
