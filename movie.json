@@ -280,6 +280,216 @@
             "version": "1.0.0",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bapphim_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bapphim.ico"
+        },
+        {
+            "id": "allshort",
+            "name": "All Short [SHORT]",
+            "version": "1.0.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/allshort_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/allshort.ico"
+        },
+        {
+            "id": "anime47",
+            "name": "Anime47 [ANIME]",
+            "version": "2.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/anime47_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/anime47.ico"
+        },
+        {
+            "id": "animehay",
+            "name": "Animehay [ANIME]",
+            "version": "2.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/animehay_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/animehay.ico"
+        },
+        {
+            "id": "asupnimer",
+            "name": "Asupnimer [ANIME]",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/asupnimer_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/asupnimer.ico"
+        },
+        {
+            "id": "bilibili",
+            "name": "Bilibili [ANIME]",
+            "version": "1.17.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilibili_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bilibili.ico"
+        },
+        {
+            "id": "coigiday",
+            "name": "Coi Gì Đấy",
+            "version": "1.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/coigiday_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/coigiday.ico"
+        },
+        {
+            "id": "danet",
+            "name": "DANET Phim",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/danet_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/danet.ico"
+        },
+        {
+            "id": "dhmedia",
+            "name": "DH Media",
+            "version": "5.0.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dhmedia_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dhmedia.ico"
+        },
+        {
+            "id": "dramabox",
+            "name": "Dramabox [SHORT]",
+            "version": "2.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dramabox_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/dramabox.ico"
+        },
+        {
+            "id": "flextv",
+            "name": "Flextv [SHORT]",
+            "version": "2.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/flextv_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/flextv.ico"
+        },
+        {
+            "id": "freereels",
+            "name": "FreeReels [SHORT]",
+            "version": "1.0.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/freereels_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/freereels.ico"
+        },
+        {
+            "id": "hhpanda",
+            "name": "HHPanda [ANIME]",
+            "version": "2.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hhpanda_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hhpanda.ico"
+        },
+        {
+            "id": "hoathinh1",
+            "name": "Hoạt Hình 1 [ANIME]",
+            "version": "1.0.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hoathinh1_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hoathinh1.ico"
+        },
+        {
+            "id": "hoathinh2",
+            "name": "Hoạt Hình 2 [ANIME]",
+            "version": "1.3.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hoathinh2_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hoathinh2.ico"
+        },
+        {
+            "id": "hoathinh3",
+            "name": "Hoạt Hình 3 [ANIME]",
+            "version": "1.0.1",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hoathinh3_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hoathinh3.ico"
+        },
+        {
+            "id": "langlangson",
+            "name": "Lãng Lãng Sơn",
+            "version": "5.0.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/langlangson_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/langlangson.ico"
+        },
+        {
+            "id": "minidrama",
+            "name": "Mini Drama [SHORT]",
+            "version": "1.0.5",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/minidrama_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/minidrama.ico"
+        },
+        {
+            "id": "nartodrama",
+            "name": "Narto [SHORT]",
+            "version": "2.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nartodrama_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/nartodrama.ico"
+        },
+        {
+            "id": "netshort",
+            "name": "Netshort [SHORT]",
+            "version": "2.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/netshort_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/netshort.ico"
+        },
+        {
+            "id": "offline_anime",
+            "name": "Hoạt Hình Tải Về",
+            "version": "1.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_anime_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_anime.ico"
+        },
+        {
+            "id": "offline_short",
+            "name": "Phim Ngắn Tải Về",
+            "version": "1.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_short_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/offline_short.ico"
+        },
+        {
+            "id": "pinedrama",
+            "name": "PineDrama",
+            "version": "1.0.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/pinedrama_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/pinedrama.ico"
+        },
+        {
+            "id": "shortanywhere",
+            "name": "Short Anywhere [SHORT]",
+            "version": "1.0.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortanywhere_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortanywhere.ico"
+        },
+        {
+            "id": "shortaura",
+            "name": "Short Aura [SHORT]",
+            "version": "1.0.6",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortaura_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortaura.ico"
+        },
+        {
+            "id": "shortflix",
+            "name": "Shortflix [SHORT]",
+            "version": "2.6.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortflix_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortflix.ico"
+        },
+        {
+            "id": "shorthot",
+            "name": "Short Hot [SHORT]",
+            "version": "1.0.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shorthot_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shorthot.ico"
+        },
+        {
+            "id": "shortmax",
+            "name": "Shortmax [SHORT]",
+            "version": "2.2",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortmax_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortmax.ico"
+        },
+        {
+            "id": "theshortfilmshow",
+            "name": "Theshortfilmshow [SHORT]",
+            "version": "1.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/theshortfilmshow_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/theshortfilmshow.ico"
+        },
+        {
+            "id": "tutientv",
+            "name": "TuTiênTV",
+            "version": "1.0.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tutientv_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/tutientv.ico"
+        },
+        {
+            "id": "zophim",
+            "name": "Zophim",
+            "version": "1.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/zophim_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/zophim.ico"
         }
     ]
 }

@@ -567,6 +567,15 @@
             "isAdult": true,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javmoi_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/javmoi.ico"
+        },
+        {
+            "id": "apiyutu",
+            "name": "Apiyutu (CHINA) [XXX]",
+            "version": "1.3",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apiyutu_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apiyutu.ico",
+            "type": "VIDEO",
+            "isAdult": true
         }
     ]
 }
