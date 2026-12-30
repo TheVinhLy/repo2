@@ -466,7 +466,7 @@
         {
             "id": "shortmax",
             "name": "Shortmax [SHORT]",
-            "version": "2.2.1",
+            "version": "2.2.2",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortmax_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/shortmax.ico"
         },

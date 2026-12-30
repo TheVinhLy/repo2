@@ -8,7 +8,7 @@ function getManifest() {
     return JSON.stringify({
       "id": "shortmax",
       "name": "Shortmax [SHORT]",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "author": "Alokillgtv",
       "info": "Nguồn phim ngắn của shortmax",
       "baseUrl": BASEURL,
@@ -546,21 +546,8 @@ function parseMovieDetail(html, url) {
   //console.log("parseEmbedResponse [Raw]: " + html);
      try {
      function wrapStreamUrl(target) {
-       if (!target) return "";
-       var ref = "https://cdn-shortmaxv6.dramafren.org/";
-       var ua = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36";
-       if (typeof window !== "undefined" && window.__VAX_LOCAL_OK !== false && !window.__VAX_WEB_MODE__) {
-         return "https://vax.local/fetch?url=" + encodeURIComponent(target)
-           + "&referer=" + encodeURIComponent(ref) + "&ua=" + encodeURIComponent(ua);
-       }
-       var proxy = "";
-       try {
-         var list = window.PLUGIN_CONFIG && window.PLUGIN_CONFIG.STREAM_PROXY_URLS;
-         proxy = list && list[0] ? list[0] : "";
-       } catch (e) {}
-       if (!proxy) proxy = "https://streamfile.alokillgtv04.workers.dev/proxy";
-       return proxy + "?url=" + encodeURIComponent(target)
-         + "&referer=" + encodeURIComponent(ref);
+       // Link m3u8/ts của volcengine-forward.shorttv.live tải trực tiếp được, không cần proxy worker.
+       return target || "";
      }
     
     function getQueryParam(url, param) {
