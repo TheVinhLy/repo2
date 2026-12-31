@@ -41,124 +41,6 @@ var POPUP_HTML = `<div style="
     </p>
 </div>`;
 // https://xem20.net/login
-// ============ HYBRID COOKIE / SHARED ACCOUNT ============
-var SHARED_EMAIL = "alokillgtv@gmail.com";
-var SHARED_PASS = "Vaxplayer";
-var _sharedCookieCache = "";
-var _sharedCookieExpire = 0;
-
-function _extractCookiesFromRes(res, jar) {
-  jar = jar || {};
-  if (!res) return jar;
-  var setC = [];
-  if (res.setCookies && res.setCookies instanceof Array) {
-    setC = res.setCookies;
-  } else if (res.headers && res.headers["set-cookie"]) {
-    var raw = res.headers["set-cookie"];
-    if (raw instanceof Array) setC = raw;
-    else setC = [raw];
-  } else if (res.headers && res.headers["Set-Cookie"]) {
-    var raw2 = res.headers["Set-Cookie"];
-    if (raw2 instanceof Array) setC = raw2;
-    else setC = [raw2];
-  }
-  for (var i = 0; i < setC.length; i++) {
-    var item = String(setC[i] || "").split(";")[0];
-    var eq = item.indexOf("=");
-    if (eq > 0) {
-      var k = item.substring(0, eq).trim();
-      var v = item.substring(eq + 1).trim();
-      if (k) jar[k] = v;
-    }
-  }
-  return jar;
-}
-
-function _cookieJarToString(jar) {
-  var parts = [];
-  for (var k in jar) {
-    if (jar.hasOwnProperty(k) && jar[k]) {
-      parts.push(k + "=" + jar[k]);
-    }
-  }
-  return parts.join("; ");
-}
-
-function _loginSharedAccount() {
-  var now = Date.now();
-  if (_sharedCookieCache && now < _sharedCookieExpire) {
-    return _sharedCookieCache;
-  }
-
-  // Thử đọc từ localStorage nếu có
-  try {
-    if (typeof localStorage !== "undefined") {
-      var cached = localStorage.getItem("xem20_shared_session");
-      var exp = parseInt(localStorage.getItem("xem20_shared_expire") || "0", 10);
-      if (cached && exp && now < exp) {
-        _sharedCookieCache = cached;
-        _sharedCookieExpire = exp;
-        return cached;
-      }
-    }
-  } catch (e) {}
-
-  var loginUrl = BASE + "/login";
-  var jar = {};
-
-  var r1 = httpRequest(loginUrl, {
-    method: "GET",
-    headers: {
-      "User-Agent": UA,
-      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
-    }
-  });
-  if (!r1 || !r1.body) { console.log("[xem20] login: GET /login FAIL status=" + (r1 && r1.status)); return ""; }
-  _extractCookiesFromRes(r1, jar);
-  console.log("[xem20] login: GET /login status=" + r1.status + " jar=" + Object.keys(jar).join(","));
-
-  var tokenMatch = r1.body.match(/name="_token"\s+value="([^"]+)"/);
-  var csrfToken = tokenMatch ? tokenMatch[1] : "";
-  console.log("[xem20] login: csrfToken=" + (csrfToken ? "yes(" + csrfToken.length + ")" : "NO"));
-  if (!csrfToken) return "";
-
-  var postBody = "_token=" + encodeURIComponent(csrfToken)
-      + "&login=" + encodeURIComponent(SHARED_EMAIL)
-      + "&password=" + encodeURIComponent(SHARED_PASS)
-      + "&remember=on";
-
-  var r2 = httpRequest(loginUrl, {
-    method: "POST",
-    headers: {
-      "User-Agent": UA,
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Referer": loginUrl,
-      "Origin": BASE,
-      "Cookie": _cookieJarToString(jar)
-    },
-    body: postBody
-  });
-  if (!r2) { console.log("[xem20] login: POST null"); return ""; }
-  console.log("[xem20] login: POST status=" + r2.status + " setCookies=" + (r2.setCookies ? r2.setCookies.length : 0) + " jar=" + Object.keys(jar).join(","));
-  _extractCookiesFromRes(r2, jar);
-
-  var finalCookie = _cookieJarToString(jar);
-  if (finalCookie && finalCookie.indexOf("phimhdchill-session") !== -1) {
-    _sharedCookieCache = finalCookie;
-    _sharedCookieExpire = now + (12 * 3600 * 1000); // 12h
-    try {
-      if (typeof localStorage !== "undefined") {
-        localStorage.setItem("xem20_shared_session", finalCookie);
-        localStorage.setItem("xem20_shared_expire", String(_sharedCookieExpire));
-      }
-    } catch (e) {}
-    console.log("[xem20] ✓ Đăng nhập tài khoản dùng chung thành công");
-    return finalCookie;
-  }
-  console.log("[xem20] login: finalCookie có phimhdchill-session=" + (finalCookie.indexOf("phimhdchill-session") !== -1));
-  return "";
-}
-
 // Kiểm tra xem cookie có thực sự đã đăng nhập hay chỉ là cookie khách
 var _cachedCookieValidity = {};
 
@@ -198,7 +80,7 @@ function _getNativeCookie() {
         if (_isCookieLoggedIn(strCk)) {
           return strCk;
         } else {
-          console.log("[xem20] Cookie native WebView chỉ là cookie khách (chưa đăng nhập), chuyển sang tài khoản dùng chung");
+          console.log("[xem20] Cookie native WebView chỉ là cookie khách (chưa đăng nhập), cần đăng nhập trong trang cài đặt plugin");
         }
       }
     }
@@ -215,21 +97,12 @@ function _getEffectiveCookie() {
     console.log("[xem20] Sử dụng cookie tài khoản riêng của user");
     return nativeCk;
   }
-  // 2. Không có cookie riêng hoặc user chưa login trong WebView -> dùng tài khoản dùng chung
-  var sharedCk = _loginSharedAccount();
-  if (sharedCk) {
-    console.log("[xem20] Sử dụng cookie tài khoản dùng chung");
-    return sharedCk;
-  }
   return "";
 }
 
 var isLogin = true;
 var popHTML = "";
 var _initialCk = _getNativeCookie();
-if (!_initialCk) {
-  _initialCk = _loginSharedAccount();
-}
 if (_initialCk) {
   isLogin = true;
   POPUP_HTML = "";
@@ -245,10 +118,10 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.2",
+    version: "1.2.3",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
-    info: "Nguồn phim Xem20 chất lượng cao FShare. Hỗ trợ cơ chế Hybrid: Tự động dùng tài khoản hệ thống dùng chung hoặc tài khoản cá nhân nếu bạn đã đăng nhập qua WebView.",
+    info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
     layoutType: "VERTICAL",
     "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20.ico",
     playerType: "exoplayer",
@@ -268,7 +141,7 @@ function _checkCookieOrWarn() {
   }
   popHTML = POPUP_HTML;
   console.log("[xem20] ✗ không có cookie");
-  toast("Không thể lấy phiên đăng nhập xem20. Vui lòng thử lại sau.");
+  toast("Chưa đăng nhập xem20. Vào cài đặt plugin để đăng nhập.");
   return "";
 }
 
@@ -461,7 +334,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
     if (eps.length > 0) servers.push({ name: "Bản tải", episodes: eps });
   }
 
-  // Nếu chưa có tập nào do chưa đăng nhập, thử đăng nhập tài khoản dùng chung
+  // Nếu chưa có tập nào do trang trả về login, thử lại bằng cookie hiện có
   if (servers.length === 0) {
     var effCookie = _getEffectiveCookie();
     if (effCookie && html.indexOf("https://xem20.net/login") !== -1) {

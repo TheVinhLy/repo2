@@ -35,7 +35,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "bapphim",
         "name": "Bắp Phim",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "baseUrl": SITE,
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/bapphim.ico",
         "isEnabled": true,
@@ -103,9 +103,10 @@ function getUrlList(slug, filtersJson) {
     if (slug.indexOf("home/") === 0) {
         var key = slug.substring(5);
         var cfg = HOME_KEYS[key] || {};
-        if (page > 1 && cfg.q) return catalogUrl(cfg.q, page);
-        // Trang > 1 mà không có catalog tương ứng: đánh dấu ":end" để parser trả rỗng
-        return API + "/home|data:" + key + (page > 1 ? ":end" : "");
+        // Mục có bộ lọc: lấy từ catalog (ổn định), vì /home đôi khi trả mảng rỗng
+        if (cfg.q) return catalogUrl(cfg.q, page);
+        // Trang > 1 mà không có catalog tương ứng: thêm "&end=1" để parser trả rỗng
+        return API + "/home?s=" + key + (page > 1 ? "&end=1" : "");
     }
     if (slug.indexOf("catalog/") === 0) return catalogUrl(slug.substring(8), page);
     return catalogUrl("", page);
@@ -178,7 +179,7 @@ function parseListResponse(html, url) {
         url = String(url || "");
         var list, cur = 1, total = 1;
 
-        var dm = url.match(/\|data:([A-Za-z0-9]+)(:end)?/);
+        var dm = url.match(/\/home\?s=([A-Za-z0-9]+)(&end=1)?/);
         if (dm) {
             if (dm[2]) return emptyList();
             list = json[dm[1]] || [];
