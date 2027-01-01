@@ -228,7 +228,7 @@
         {
             "id": "xem20",
             "name": "Xem20",
-            "version": "1.2.3",
+            "version": "1.2.4",
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20.ico"
         },

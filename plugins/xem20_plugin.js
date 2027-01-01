@@ -42,6 +42,19 @@ var POPUP_HTML = `<div style="
 </div>`;
 // https://xem20.net/login
 // Kiểm tra xem cookie có thực sự đã đăng nhập hay chỉ là cookie khách
+// ============ DEBUG LOG (hiện trong mô tả phim) ============
+var DEBUG_DESC = true;   // đặt false để ẩn log khỏi mô tả
+var _LOG = [];
+function _dbg() {
+  var a = [];
+  for (var i = 0; i < arguments.length; i++) a.push(typeof arguments[i] === "string" ? arguments[i] : JSON.stringify(arguments[i]));
+  var line = a.join(" ");
+  try { console.log(line); } catch (e) {}
+  _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
+  if (_LOG.length > 40) _LOG.shift();
+}
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.4]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+
 var _cachedCookieValidity = {};
 
 function _isCookieLoggedIn(cookieStr) {
@@ -73,19 +86,19 @@ function _getNativeCookie() {
   try {
     if (typeof getCookie === "function") {
       var ck = getCookie(BASE);
-      console.log("[xem20][cookie] BASE='" + BASE + "' raw='" + String(ck||"").slice(0,300) + "'");
+      _dbg("[xem20][cookie] len=" + String(ck||"").length + " names=" + String(ck||"").split(";").map(function(x){return x.split("=")[0].trim();}).join(","));
       if (ck && String(ck).indexOf("phimhdchill-session") !== -1) {
         var strCk = String(ck).trim();
         // Phải kiểm tra xem cookie native này đã đăng nhập tài khoản chưa!
         if (_isCookieLoggedIn(strCk)) {
           return strCk;
         } else {
-          console.log("[xem20] Cookie native WebView chỉ là cookie khách (chưa đăng nhập), cần đăng nhập trong trang cài đặt plugin");
+          _dbg("[xem20] Cookie native WebView chỉ là cookie khách (chưa đăng nhập), cần đăng nhập trong trang cài đặt plugin");
         }
       }
     }
   } catch(e) {
-    console.log("[xem20] getCookie err:", e.message);
+    _dbg("[xem20] getCookie err:", e.message);
   }
   return "";
 }
@@ -94,7 +107,7 @@ function _getEffectiveCookie() {
   // 1. Ưu tiên cookie cá nhân từ Native WebView (nếu đã đăng nhập)
   var nativeCk = _getNativeCookie();
   if (nativeCk) {
-    console.log("[xem20] Sử dụng cookie tài khoản riêng của user");
+    _dbg("[xem20] Sử dụng cookie tài khoản riêng của user");
     return nativeCk;
   }
   return "";
@@ -106,11 +119,11 @@ var _initialCk = _getNativeCookie();
 if (_initialCk) {
   isLogin = true;
   POPUP_HTML = "";
-  console.log("[xem20] Sẵn sàng phục vụ (Đã đăng nhập)");
+  _dbg("[xem20] Sẵn sàng phục vụ (Đã đăng nhập)");
 } else {
   isLogin = false;
   popHTML = POPUP_HTML;
-  console.log("[xem20] Chưa có phiên đăng nhập");
+  _dbg("[xem20] Chưa có phiên đăng nhập");
 }
 
 // ============ MANIFEST ============ 
@@ -118,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.3",
+    version: "1.2.4",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -136,11 +149,11 @@ function getManifest() {
 function _checkCookieOrWarn() {
   var ck = _getEffectiveCookie();
   if (ck) {
-    console.log("[xem20] ✓ cookie OK, len=" + ck.length);
+    _dbg("[xem20] ✓ cookie OK, len=" + ck.length);
     return ck;
   }
   popHTML = POPUP_HTML;
-  console.log("[xem20] ✗ không có cookie");
+  _dbg("[xem20] ✗ không có cookie");
   toast("Chưa đăng nhập xem20. Vào cài đặt plugin để đăng nhập.");
   return "";
 }
@@ -348,12 +361,13 @@ function parseMovieDetail(html, apiUrl, datasend) {
     }
   }
 
+  _dbg("[detail] htmlLen=" + html.length + " loginForm=" + (html.indexOf('id="cd-login-form"') !== -1) + " release=" + (html.match(/cd-release"/g) || []).length + " _rg_=" + (html.indexOf("_rg_") !== -1) + " cookie=" + (_getNativeCookie() ? "có" : "KHÔNG") + " tập=" + servers.length);
   return JSON.stringify({
     id: movieUrl,
     title: title || origin || "Phim",
     posterUrl: poster,
     backdropUrl: backdrop,
-    description: description,
+    description: (DEBUG_DESC ? _logText() : "") + description,
     year: year, rating: rating,
     casts: casts, director: director, category: genres,
     servers: servers
@@ -362,7 +376,18 @@ function parseMovieDetail(html, apiUrl, datasend) {
 
 // ============ DOWNLOAD DETAIL ============
 function parseDetailResponse(html, apiUrl, datasend) {
-  console.log("═══ parseDetailResponse ═══");
+  var out = _parseDetailImpl(html, apiUrl, datasend);
+  try {
+    var o = JSON.parse(out);
+    if (DEBUG_DESC && (!o.url)) {
+      toast("xem20: không lấy được link. " + _LOG.slice(-3).join(" | ").slice(0, 300));
+    }
+  } catch (e) {}
+  return out;
+}
+
+function _parseDetailImpl(html, apiUrl, datasend) {
+  _dbg("═══ parseDetailResponse ═══");
 
   // 1. Decode payload
   var payload = null;
@@ -373,13 +398,13 @@ function parseDetailResponse(html, apiUrl, datasend) {
     try {
       var dec = BASE64.decode(raw.replace(/-/g,"+").replace(/_/g,"/"));
       if (dec) payload = JSON.parse(dec);
-    } catch(e1) { console.log("b64 fail:", e1.message); }
+    } catch(e1) { _dbg("b64 fail:", e1.message); }
     if (!payload) { try { payload = JSON.parse(raw); } catch(e2){} }
     if (!payload) { try { payload = JSON.parse(decodeURIComponent(raw)); } catch(e3){} }
   }
 
-  console.log("payload:", payload ? JSON.stringify(payload).slice(0, 200) : "NULL");
-  if (!payload || !payload.a) { console.error("✗ payload rỗng"); return JSON.stringify({ url: "", isEmbed: false }); }
+  _dbg("payload:", payload ? JSON.stringify(payload).slice(0, 200) : "NULL");
+  if (!payload || !payload.a) { _dbg("✗ payload rỗng"); return JSON.stringify({ url: "", isEmbed: false }); }
 
   // 2. Lấy cookie NATIVE (không login, không worker)
   var cookie = _checkCookieOrWarn();
@@ -388,7 +413,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
   // 3. Token từ HTML detail (app đã fetch sẵn)
   var token = null;
   if (html) { var tm = html.match(/name="_token"\s+value="([^"]+)"/); if (tm) token = tm[1]; }
-  console.log("token (from html):", token ? token.slice(0, 15) + "…" : "null");
+  _dbg("token (from html):", token ? "có(" + token.length + ")" : "null");
 
   if (!token) {
     // Fetch lại movie với cookie native
@@ -398,10 +423,10 @@ function parseDetailResponse(html, apiUrl, datasend) {
       if (m2) token = m2[1];
     }
   }
-  if (!token) { console.error("✗ no token"); return JSON.stringify({ url: "", isEmbed: false }); }
+  if (!token) { _dbg("✗ no token"); return JSON.stringify({ url: "", isEmbed: false }); }
 
   // 4. POST
-  console.log("POST:", payload.a);
+  _dbg("POST:", payload.a);
   var rPost = httpRequest(payload.a, {
     method: "POST",
     headers: {
@@ -414,14 +439,17 @@ function parseDetailResponse(html, apiUrl, datasend) {
     },
     body: "_token=" + encodeURIComponent(token)
   });
-  if (!rPost) { console.error("✗ POST null"); return JSON.stringify({ url: "", isEmbed: false }); }
-  console.log("POST status:", rPost.status, "len:", rPost.body ? rPost.body.length : 0);
+  if (!rPost) { _dbg("✗ POST null"); return JSON.stringify({ url: "", isEmbed: false }); }
+  _dbg("POST status:", rPost.status, "len:", rPost.body ? rPost.body.length : 0);
+  _dbg("POST headers:", rPost.headers ? Object.keys(rPost.headers).join(",") : "none", "location=", (rPost.headers && (rPost.headers.location || rPost.headers.Location)) || "");
+  _dbg("POST body:", String(rPost.body || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 250));
 
   var dfHtml = rPost.body || "";
   var dfUrl = "";
   if (rPost.headers) dfUrl = rPost.headers.location || rPost.headers.Location || "";
   if (!dfUrl && dfHtml) { var um = dfHtml.match(/(https:\/\/downfshare\.top\/x\/[a-f0-9]+)/); if (um) dfUrl = um[1]; }
 
+  _dbg("dfUrl=", dfUrl, "có downloadBtn=", dfHtml.indexOf("downloadBtn") !== -1);
   if (dfHtml.indexOf("downloadBtn") === -1 && dfUrl) {
     var rDf = httpRequest(dfUrl, {
       method: "GET",
@@ -431,12 +459,13 @@ function parseDetailResponse(html, apiUrl, datasend) {
         "Referer": BASE + "/"
       }
     });
+    _dbg("GET downfshare status=", rDf && rDf.status, "len=", rDf && rDf.body ? rDf.body.length : 0);
     if (rDf && rDf.body) dfHtml = rDf.body;
   }
 
   // Check limit
   if (dfHtml.indexOf("giới hạn tải hôm nay") !== -1) {
-    console.error("✗ downfshare 50GB/ngày");
+    _dbg("✗ downfshare 50GB/ngày");
     toast("Đã đạt giới hạn 50GB/ngày của downfshare.top. Thử lại sau 0h hoặc đổi IP.");
     return JSON.stringify({ url: "", isEmbed: false });
   }
@@ -460,8 +489,8 @@ function parseDetailResponse(html, apiUrl, datasend) {
   else if (ext === "ts") mime = "video/mp2t";
 
   if (direct) {
-    console.log("✓ direct:", direct.slice(0, 80) + "…");
-    console.log("✓ mime:", mime);
+    _dbg("✓ direct:", direct.slice(0, 80) + "…");
+    _dbg("✓ mime:", mime);
     return JSON.stringify({
       url: direct,
       isEmbed: false,
@@ -471,7 +500,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
   }
 
   if (dfUrl) {
-    console.log("⚠ fallback isEmbed:", dfUrl);
+    _dbg("⚠ fallback isEmbed:", dfUrl);
     return JSON.stringify({
       url: dfUrl,
       isEmbed: true,
@@ -479,7 +508,7 @@ function parseDetailResponse(html, apiUrl, datasend) {
     });
   }
 
-  console.error("✗ không có link");
+  _dbg("✗ không có link");
   return JSON.stringify({ url: "", isEmbed: false });
 }
 
