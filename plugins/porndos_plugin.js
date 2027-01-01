@@ -450,7 +450,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porndos",
         "name": "PornDos",
-        "version": "1.0.22",
+        "version": "1.0.23",
         "description": "Free HD Porn Videos từ porndos.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porndos.com",
@@ -458,7 +458,7 @@ function getManifest() {
         "referrer": "https://www.porndos.com/",
         "isEnabled": true,
         "isAdult": true,
-        "type": "VIDEO",
+        "type": "MOVIE",
         "layoutType": "HORIZONTAL",
         "playerType": "exoplayer",
         "adblock": true,
@@ -702,7 +702,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
         servers: [{
             name: "PornDos",
             episodes: [{
-                id: id,
+                id: getUrlDetail(id),
                 name: "Full",
                 slug: id || "full"
             }]

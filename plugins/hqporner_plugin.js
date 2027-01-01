@@ -58,7 +58,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "hqporner",
         "name": "HQPorner",
-        "version": "1.0.20",
+        "version": "1.0.21",
         "description": "Video HD 18+ từ hqporner.com",
         "author": "TheVinhLy",
         "baseUrl": "https://hqporner.com",
@@ -405,7 +405,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
                     {
                         name: "Full",
                         slug: id || "full",
-                        id: "",
+                        id: BASE + "/hdporn/" + id,
                         ids: buildQualityOptions(id, html + " " + title)
                     }
                 ]
