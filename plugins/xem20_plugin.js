@@ -53,7 +53,7 @@ function _dbg() {
   _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
   if (_LOG.length > 40) _LOG.shift();
 }
-function _logText() { return _LOG.length ? "[LOG xem20 v1.2.4]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.5]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
 
 var _cachedCookieValidity = {};
 
@@ -131,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.4",
+    version: "1.2.5",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -261,6 +261,31 @@ function getUrlDetail(slug) {
 }
 
 function parseMovieDetail(html, apiUrl, datasend) {
+  var out;
+  try {
+    out = _parseMovieDetailImpl(html, apiUrl, datasend);
+  } catch (e) {
+    _dbg("[LỖI parseMovieDetail] " + (e && e.message ? e.message : e));
+    out = JSON.stringify({ id: apiUrl, title: "Phim", servers: [] });
+  }
+  if (!DEBUG_DESC) return out;
+  try {
+    var o = JSON.parse(out);
+    o.title = "[v1.2.5] " + (o.title || "");
+    o.description = _logText() + (o.description || "");
+    var eps = [];
+    for (var i = 0; i < _LOG.length; i++) {
+      eps.push({ name: _LOG[i].slice(0, 90), slug: "log-" + i, id: "https://xem20.net/|data:log" });
+    }
+    if (!eps.length) eps.push({ name: "(log trống, _LOG không có dòng nào)", slug: "log-0", id: "https://xem20.net/|data:log" });
+    o.servers = (o.servers || []).concat([{ name: "🐞 LOG", episodes: eps }]);
+    return JSON.stringify(o);
+  } catch (e2) {
+    return out;
+  }
+}
+
+function _parseMovieDetailImpl(html, apiUrl, datasend) {
   var movieUrl = apiUrl.indexOf("http") === 0 ? apiUrl : (BASE + "/" + apiUrl.replace(/^\//, ""));
 
   // Nếu html trả về trang đăng nhập hoặc không có nội dung phim, tự fetch lại bằng cookie hiệu lực
@@ -356,7 +381,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
         headers: { "User-Agent": UA, "Cookie": effCookie }
       });
       if (refetch && refetch.body && refetch.body.indexOf("https://xem20.net/login") === -1) {
-        return parseMovieDetail(refetch.body, apiUrl, datasend);
+        return _parseMovieDetailImpl(refetch.body, apiUrl, datasend);
       }
     }
   }
@@ -367,7 +392,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
     title: title || origin || "Phim",
     posterUrl: poster,
     backdropUrl: backdrop,
-    description: (DEBUG_DESC ? _logText() : "") + description,
+    description: description,
     year: year, rating: rating,
     casts: casts, director: director, category: genres,
     servers: servers
