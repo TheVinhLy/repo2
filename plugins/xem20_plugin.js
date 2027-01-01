@@ -43,7 +43,7 @@ var POPUP_HTML = `<div style="
 // https://xem20.net/login
 // Kiểm tra xem cookie có thực sự đã đăng nhập hay chỉ là cookie khách
 // ============ DEBUG LOG (hiện trong mô tả phim) ============
-var DEBUG_DESC = true;   // đặt false để ẩn log khỏi mô tả
+var DEBUG_DESC = false;   // đặt false để ẩn log khỏi mô tả
 var _LOG = [];
 function _dbg() {
   var a = [];
@@ -53,7 +53,7 @@ function _dbg() {
   _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
   if (_LOG.length > 40) _LOG.shift();
 }
-function _logText() { return _LOG.length ? "[LOG xem20 v1.2.12]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.13]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
 
 var _cachedCookieValidity = {};
 
@@ -131,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.12",
+    version: "1.2.13",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -271,7 +271,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
   if (!DEBUG_DESC) return out;
   try {
     var o = JSON.parse(out);
-    o.title = "[v1.2.12] " + (o.title || "");
+    o.title = "[v1.2.13] " + (o.title || "");
     o.description = _logText() + (o.description || "");
     var eps = [];
     for (var i = 0; i < _LOG.length; i++) {

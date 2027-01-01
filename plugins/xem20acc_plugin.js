@@ -3,7 +3,7 @@
 // Nguồn: https://xem20.net (Laravel, phim lưu trên FShare/downfshare)
 // Cách hoạt động:
 //   1. Dùng cookie đăng nhập có sẵn trong App (getCookie) nếu có.
-//   2. Nếu chưa đăng nhập, plugin tự đăng nhập bằng XEM20_USER / XEM20_PASS bên dưới.
+//   2. Nếu chưa đăng nhập, điền XEM20_USER / XEM20_PASS bên dưới (chỉ trên máy bạn, đừng đẩy lên repo công khai).
 //   3. Trang "Xem ngay" (/xem-phim/<slug>?file=ID) nhúng sẵn JSON cd-watch-payload
 //      chứa play_url trực tiếp + phụ đề, nên không cần bước "Lấy vé tải".
 // ⚠️ Nếu đẩy file này lên repo công khai, mọi người đều thấy tài khoản bên dưới.
@@ -13,8 +13,8 @@ var BASE = "https://xem20.net";
 var UA = "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Mobile Safari/537.36";
 
 // ---- Tài khoản đăng nhập (sửa tại đây) ----
-var XEM20_USER = "lythevinh";
-var XEM20_PASS = "Abcd1234";
+var XEM20_USER = "";
+var XEM20_PASS = "";
 
 // =============================================================================
 // NHÓM 1: CẤU HÌNH
@@ -24,7 +24,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "xem20acc",
         "name": "Xem20 Tài Khoản",
-        "version": "1.0.0",
+        "version": "1.0.1",
         "baseUrl": BASE,
         "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xem20acc.ico",
         "info": "Nguồn phim Xem20 (FShare), cần tài khoản xem20.net. Plugin tự đăng nhập bằng tài khoản khai báo trong file.",
