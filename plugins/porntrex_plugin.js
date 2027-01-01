@@ -77,7 +77,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porntrex",
         "name": "PornTrex",
-        "version": "1.0.4",
+        "version": "1.0.5",
         "description": "Free HD Porn Videos từ porntrex.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porntrex.com",
@@ -85,7 +85,7 @@ function getManifest() {
         "referrer": "https://www.porntrex.com/",
         "isEnabled": true,
         "isAdult": true,
-        "type": "MOVIE",
+        "type": "VIDEO",
         "layoutType": "HORIZONTAL",
         "playerType": "exoplayer",
         "adblock": true,

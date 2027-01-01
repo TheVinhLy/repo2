@@ -450,7 +450,7 @@ function getManifest() {
     return JSON.stringify({
         "id": "porndos",
         "name": "PornDos",
-        "version": "1.0.21",
+        "version": "1.0.22",
         "description": "Free HD Porn Videos từ porndos.com",
         "author": "TheVinhLy",
         "baseUrl": "https://www.porndos.com",
@@ -458,7 +458,7 @@ function getManifest() {
         "referrer": "https://www.porndos.com/",
         "isEnabled": true,
         "isAdult": true,
-        "type": "MOVIE",
+        "type": "VIDEO",
         "layoutType": "HORIZONTAL",
         "playerType": "exoplayer",
         "adblock": true,
