@@ -1016,8 +1016,8 @@
         {
             "id": "hqporner",
             "name": "HQPorner",
-            "version": "1.0.19",
-            "type": "VIDEO",
+            "version": "1.0.20",
+            "type": "MOVIE",
             "isAdult": true,
             "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hqporner_plugin.js",
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/hqporner.ico"
