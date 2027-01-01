@@ -53,7 +53,7 @@ function _dbg() {
   _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
   if (_LOG.length > 40) _LOG.shift();
 }
-function _logText() { return _LOG.length ? "[LOG xem20 v1.2.8]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.9]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
 
 var _cachedCookieValidity = {};
 
@@ -131,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.8",
+    version: "1.2.9",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -271,7 +271,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
   if (!DEBUG_DESC) return out;
   try {
     var o = JSON.parse(out);
-    o.title = "[v1.2.8] " + (o.title || "");
+    o.title = "[v1.2.9] " + (o.title || "");
     o.description = _logText() + (o.description || "");
     var eps = [];
     for (var i = 0; i < _LOG.length; i++) {
@@ -520,8 +520,8 @@ function _parseDetailImpl(html, apiUrl, datasend) {
 
   if (DEBUG_DESC) {
     var bi = dfHtml.indexOf("downloadBtn");
-    var tagS = bi === -1 ? "KHONG CO downloadBtn" : dfHtml.slice(dfHtml.lastIndexOf("<", bi), bi + 160).replace(/\s+/g, " ");
-    _dbg("[btn] direct=" + (direct ? "co" : "KHONG") + " limit=" + (dfHtml.indexOf("giới hạn tải hôm nay") !== -1) + " tag=" + tagS);
+    var tagS = bi === -1 ? "KHONG CO downloadBtn" : dfHtml.slice(dfHtml.lastIndexOf("<", bi), bi + 0).replace(/\s+/g, " ");
+    _dbg("[btn] direct=" + (direct ? "co" : "KHONG") + " limit=" + (dfHtml.indexOf("giới hạn tải hôm nay") !== -1) + " ");
   }
 
   var ext = (payload.e || "").toLowerCase();
@@ -532,6 +532,20 @@ function _parseDetailImpl(html, apiUrl, datasend) {
   else if (ext === "m3u8") mime = "application/x-mpegURL";
   else if (ext === "mpd") mime = "application/dash+xml";
   else if (ext === "ts") mime = "video/mp2t";
+
+  if (direct && DEBUG_DESC) {
+    // Thăm dò bằng mạng của thiết bị: Range 0-15 để không tải cả file
+    try {
+      var rp = httpRequest(direct, { method: "GET", headers: { "User-Agent": UA, "Referer": "https://dl.downfshare.top/", "Range": "bytes=0-15" } });
+      var rh = (rp && rp.headers) || {};
+      var rct = rh["content-type"] || rh["Content-Type"] || "";
+      var rcr = rh["content-range"] || rh["Content-Range"] || "";
+      var rb = (rp && rp.body) ? rp.body : "";
+      var hx = "";
+      for (var hi = 0; hi < Math.min(4, rb.length); hi++) hx += ("0" + (rb.charCodeAt(hi) & 255).toString(16)).slice(-2);
+      _dbg("[btn] probe st=" + (rp && rp.status) + " ct=" + rct + " cr=" + rcr + " blen=" + rb.length + " hex=" + hx);
+    } catch (pe) { _dbg("[btn] probe ERR " + pe); }
+  }
 
   if (direct) {
     _dbg("✓ direct:", direct.slice(0, 80) + "…");
