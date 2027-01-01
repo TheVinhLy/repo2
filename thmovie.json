@@ -1066,6 +1066,15 @@
             "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/apiyutu.ico",
             "type": "VIDEO",
             "isAdult": true
+        },
+        {
+            "id": "xhamster",
+            "name": "Xhamster",
+            "version": "1.4",
+            "scriptUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xhamster_plugin.js",
+            "iconUrl": "https://raw.githubusercontent.com/TheVinhLy/repo2/main/plugins/xhamster.ico",
+            "type": "VIDEO",
+            "isAdult": true
         }
     ]
 }
