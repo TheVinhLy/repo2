@@ -53,7 +53,7 @@ function _dbg() {
   _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
   if (_LOG.length > 40) _LOG.shift();
 }
-function _logText() { return _LOG.length ? "[LOG xem20 v1.2.6]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.7]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
 
 var _cachedCookieValidity = {};
 
@@ -131,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.6",
+    version: "1.2.7",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -271,7 +271,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
   if (!DEBUG_DESC) return out;
   try {
     var o = JSON.parse(out);
-    o.title = "[v1.2.6] " + (o.title || "");
+    o.title = "[v1.2.7] " + (o.title || "");
     o.description = _logText() + (o.description || "");
     var eps = [];
     for (var i = 0; i < _LOG.length; i++) {
@@ -413,7 +413,11 @@ function parseDetailResponse(html, apiUrl, datasend) {
       var o = JSON.parse(out);
       _dbg("[KẾT QUẢ] url=" + (o.url ? o.url.slice(0, 70) : "RỖNG") + " embed=" + !!o.isEmbed + " mime=" + (o.mimeType || ""));
     } catch (e2) {}
-    toast("xem20 log: " + _LOG.slice(-6).join(" | ").slice(0, 600));
+    var _pick = [];
+    for (var i = 0; i < _LOG.length; i++) {
+      if (_LOG[i].indexOf("POST st=") === 0 || _LOG[i].indexOf("POST body:") === 0 || _LOG[i].indexOf("[KẾT QUẢ]") === 0 || _LOG[i].indexOf("✗") === 0) _pick.push(_LOG[i]);
+    }
+    toast("xem20: " + (_pick.length ? _pick.join(" | ") : _LOG.slice(-3).join(" | ")).slice(0, 400));
   }
   return out;
 }
@@ -472,9 +476,11 @@ function _parseDetailImpl(html, apiUrl, datasend) {
     body: "_token=" + encodeURIComponent(token)
   });
   if (!rPost) { _dbg("✗ POST null"); return JSON.stringify({ url: "", isEmbed: false }); }
-  _dbg("POST status:", rPost.status, "len:", rPost.body ? rPost.body.length : 0);
-  _dbg("POST headers:", rPost.headers ? Object.keys(rPost.headers).join(",") : "none", "location=", (rPost.headers && (rPost.headers.location || rPost.headers.Location)) || "");
-  _dbg("POST body:", String(rPost.body || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 250));
+  var _loc0 = (rPost.headers && (rPost.headers.location || rPost.headers.Location)) || "";
+  var _b0 = String(rPost.body || "");
+  _dbg("POST st=" + rPost.status + " len=" + _b0.length + " loc=" + _loc0.slice(0, 50) + " df=" + (_b0.indexOf("downfshare") !== -1) + " btn=" + (_b0.indexOf("downloadBtn") !== -1));
+  _dbg("POST headers:", rPost.headers ? Object.keys(rPost.headers).join(",") : "none");
+  _dbg("POST body:",String(rPost.body || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").slice(0, 250));
 
   var dfHtml = rPost.body || "";
   var dfUrl = "";
