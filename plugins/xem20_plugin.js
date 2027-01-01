@@ -53,7 +53,7 @@ function _dbg() {
   _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
   if (_LOG.length > 40) _LOG.shift();
 }
-function _logText() { return _LOG.length ? "[LOG xem20 v1.2.10]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.11]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
 
 var _cachedCookieValidity = {};
 
@@ -131,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.10",
+    version: "1.2.11",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -271,7 +271,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
   if (!DEBUG_DESC) return out;
   try {
     var o = JSON.parse(out);
-    o.title = "[v1.2.10] " + (o.title || "");
+    o.title = "[v1.2.11] " + (o.title || "");
     o.description = _logText() + (o.description || "");
     var eps = [];
     for (var i = 0; i < _LOG.length; i++) {
@@ -545,6 +545,18 @@ function _parseDetailImpl(html, apiUrl, datasend) {
       for (var hi = 0; hi < Math.min(4, rb.length); hi++) hx += ("0" + (rb.charCodeAt(hi) & 255).toString(16)).slice(-2);
       _dbg("[btn] probe st=" + (rp && rp.status) + " ct=" + rct + " cr=" + rcr + " blen=" + rb.length + " hex=" + hx);
     } catch (pe) { _dbg("[btn] probe ERR " + pe); }
+  }
+
+  // Giải trước bước redirect dl -> dl2 (link ký sẵn) để player khỏi phải đi 2 hop
+  if (direct) {
+    try {
+      var rr = httpRequest(direct, { method: "GET", followRedirects: false, headers: { "User-Agent": UA, "Referer": "https://dl.downfshare.top/", "Range": "bytes=0-0" } });
+      var rrh = (rr && rr.headers) || {};
+      var loc = rrh["location"] || rrh["Location"] || "";
+      if (loc && typeof loc === "object" && loc.length) loc = loc[0];
+      _dbg("[btn] redir st=" + (rr && rr.status) + " loc=" + (loc ? String(loc).replace(/^https?:\/\//, "").slice(0, 22) : "none"));
+      if (loc && /^https?:\/\//.test(loc)) direct = String(loc);
+    } catch (re) { _dbg("[btn] redir ERR " + re); }
   }
 
   if (direct) {
