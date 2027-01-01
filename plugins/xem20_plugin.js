@@ -53,7 +53,7 @@ function _dbg() {
   _LOG.push(line.length > 400 ? line.slice(0, 400) + "…" : line);
   if (_LOG.length > 40) _LOG.shift();
 }
-function _logText() { return _LOG.length ? "[LOG xem20 v1.2.5]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
+function _logText() { return _LOG.length ? "[LOG xem20 v1.2.6]\n" + _LOG.join("\n") + "\n──────────\n" : ""; }
 
 var _cachedCookieValidity = {};
 
@@ -131,7 +131,7 @@ function getManifest() {
   return JSON.stringify({
     id: "xem20",
     name: "Xem20 [MOVIE]",
-    version: "1.2.5",
+    version: "1.2.6",
     baseUrl: "https://xem20.net/login",
     type: "MOVIE",
     info: "Nguồn phim Xem20 chất lượng cao FShare. Cần đăng nhập tài khoản xem20 của bạn trong trang cài đặt plugin.",
@@ -271,7 +271,7 @@ function parseMovieDetail(html, apiUrl, datasend) {
   if (!DEBUG_DESC) return out;
   try {
     var o = JSON.parse(out);
-    o.title = "[v1.2.5] " + (o.title || "");
+    o.title = "[v1.2.6] " + (o.title || "");
     o.description = _logText() + (o.description || "");
     var eps = [];
     for (var i = 0; i < _LOG.length; i++) {
@@ -401,13 +401,20 @@ function _parseMovieDetailImpl(html, apiUrl, datasend) {
 
 // ============ DOWNLOAD DETAIL ============
 function parseDetailResponse(html, apiUrl, datasend) {
-  var out = _parseDetailImpl(html, apiUrl, datasend);
+  var out;
   try {
-    var o = JSON.parse(out);
-    if (DEBUG_DESC && (!o.url)) {
-      toast("xem20: không lấy được link. " + _LOG.slice(-3).join(" | ").slice(0, 300));
-    }
-  } catch (e) {}
+    out = _parseDetailImpl(html, apiUrl, datasend);
+  } catch (e) {
+    _dbg("[LỖI parseDetailResponse] " + (e && e.message ? e.message : e));
+    out = JSON.stringify({ url: "", isEmbed: false });
+  }
+  if (DEBUG_DESC) {
+    try {
+      var o = JSON.parse(out);
+      _dbg("[KẾT QUẢ] url=" + (o.url ? o.url.slice(0, 70) : "RỖNG") + " embed=" + !!o.isEmbed + " mime=" + (o.mimeType || ""));
+    } catch (e2) {}
+    toast("xem20 log: " + _LOG.slice(-6).join(" | ").slice(0, 600));
+  }
   return out;
 }
 
